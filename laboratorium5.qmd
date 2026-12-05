@@ -1,0 +1,743 @@
+---
+title: "Laboratorium 5 — PL/pgSQL: bloki, zmienne i odczyt danych"
+lang: pl
+---
+
+Pracujemy w **PL/pgSQL, czyli języku proceduralnym PostgreSQL**. Nazwa PL/SQL
+dotyczy Oracle; nie zmieniamy silnika ani programu pgAdmin.
+
+## Plan — 90 minut
+
+| Czas | Praca |
+|---|---|
+| 0–10 min | Test z SQL |
+| 10–20 min | Przygotowanie danych, DO i Messages |
+| 20–40 min | Zadania 1–7: zmienne i obliczenia |
+| 40–65 min | Zadania 8–12: SELECT INTO i agregacje |
+| 65–85 min | Zadania 13–15: FOUND i samodzielny raport |
+| 85–90 min | Omówienie i potwierdzenie |
+
+Zadania **1–15 to ścieżka podstawowa**, a **16–18 to rozszerzenia**.
+Wykonuj zadania po kolei; funkcje z laboratorium 7 są używane dalej w tym bloku.
+
+## Test z SQL — 10 minut
+
+Osiem pytań z laboratoriów 2–4: warunki, agregacje, podzapytania i złączenia.
+Pracuj samodzielnie. Każde pytanie ma jedną poprawną odpowiedź i jest warte
+1 punkt. Wynik trafi do podsumowania prowadzącego jako `lab05-start`.
+Ten test nie wymaga jeszcze znajomości PL/pgSQL.
+
+```{=html}
+<div id="course-quiz"></div>
+<script src="assets/js/quiz-engine.js?v=20261124"></script>
+<script>
+CourseQuiz.mount(document.getElementById('course-quiz'), {
+  "course": "rsod2026",
+  "lecture": "lab05-start",
+  "title": "SQL przed pierwszym blokiem PL/pgSQL",
+  "submitUrl": "https://sebastianzajac.pl/rsod-quiz/submit.php",
+  "questions": [
+    {
+      "id": "q1",
+      "points": 1,
+      "diff": "SQL — powtórzenie",
+      "text": "Czym różnią się WHERE i HAVING?",
+      "options": [
+        {
+          "v": "A",
+          "t": "Obie klauzule zawsze filtrują pojedyncze rekordy"
+        },
+        {
+          "v": "B",
+          "t": "HAVING sortuje, WHERE grupuje"
+        },
+        {
+          "v": "C",
+          "t": "WHERE filtruje wiersze przed grupowaniem, HAVING filtruje grupy"
+        },
+        {
+          "v": "D",
+          "t": "WHERE wymaga agregacji, HAVING jej zabrania"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "points": 1,
+      "diff": "SQL — powtórzenie",
+      "text": "Tabela ma 3 wiersze, a w kolumnie supplier jest jeden NULL. Co zwrócą COUNT(*) i COUNT(supplier)?",
+      "options": [
+        {
+          "v": "A",
+          "t": "Odpowiednio 3 i 2"
+        },
+        {
+          "v": "B",
+          "t": "Odpowiednio 2 i 3"
+        },
+        {
+          "v": "C",
+          "t": "Oba wyniki to 3"
+        },
+        {
+          "v": "D",
+          "t": "Oba wyniki to NULL"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "points": 1,
+      "diff": "SQL — powtórzenie",
+      "text": "Jak poprawnie wybrać produkty bez podanego dostawcy?",
+      "options": [
+        {
+          "v": "A",
+          "t": "WHERE supplier = NULL"
+        },
+        {
+          "v": "B",
+          "t": "WHERE supplier = 'NULL'"
+        },
+        {
+          "v": "C",
+          "t": "WHERE supplier <> NULL"
+        },
+        {
+          "v": "D",
+          "t": "WHERE supplier IS NULL"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "points": 1,
+      "diff": "SQL — powtórzenie",
+      "text": "Jaki jest wynik AVG dla wartości 10, 20 i NULL?",
+      "options": [
+        {
+          "v": "A",
+          "t": "10"
+        },
+        {
+          "v": "B",
+          "t": "15"
+        },
+        {
+          "v": "C",
+          "t": "30"
+        },
+        {
+          "v": "D",
+          "t": "NULL"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "points": 1,
+      "diff": "SQL — powtórzenie",
+      "text": "Ile par tworzy CROSS JOIN tabel mających 3 i 4 wiersze?",
+      "options": [
+        {
+          "v": "A",
+          "t": "7"
+        },
+        {
+          "v": "B",
+          "t": "12"
+        },
+        {
+          "v": "C",
+          "t": "3"
+        },
+        {
+          "v": "D",
+          "t": "4"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "points": 1,
+      "diff": "SQL — powtórzenie",
+      "text": "Co robi customers LEFT JOIN orders ON orders.customer_id = customers.customer_id?",
+      "options": [
+        {
+          "v": "A",
+          "t": "Zachowuje tylko klientów mających zamówienia"
+        },
+        {
+          "v": "B",
+          "t": "Zawsze daje dokładnie jeden wiersz na klienta"
+        },
+        {
+          "v": "C",
+          "t": "Zachowuje klientów bez zamówień, wypełniając prawą stronę NULL"
+        },
+        {
+          "v": "D",
+          "t": "Zachowuje wyłącznie zamówienia gościnne"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "points": 1,
+      "diff": "SQL — powtórzenie",
+      "text": "Jak znaleźć produkty droższe od średniej ceny produktów?",
+      "options": [
+        {
+          "v": "A",
+          "t": "Porównać price z podzapytaniem SELECT AVG(price) FROM products"
+        },
+        {
+          "v": "B",
+          "t": "Użyć WHERE price > AVG(price) bez podzapytania i grupowania"
+        },
+        {
+          "v": "C",
+          "t": "Dodać DISTINCT do price"
+        },
+        {
+          "v": "D",
+          "t": "Użyć tylko ORDER BY price"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "points": 1,
+      "diff": "SQL — powtórzenie",
+      "text": "Dlaczego NOT IN z podzapytaniem zawierającym NULL może nie znaleźć oczekiwanych rekordów?",
+      "options": [
+        {
+          "v": "A",
+          "t": "NULL oznacza zero, więc odrzuca zera"
+        },
+        {
+          "v": "B",
+          "t": "NOT IN usuwa duplikaty"
+        },
+        {
+          "v": "C",
+          "t": "NULL automatycznie dopasowuje każdy identyfikator"
+        },
+        {
+          "v": "D",
+          "t": "Przy braku dopasowania wynik porównania może być UNKNOWN, a WHERE wymaga TRUE"
+        }
+      ]
+    }
+  ]
+});
+</script>
+```
+
+## Przygotowanie — Windows i pgAdmin
+
+Korzystaj z zainstalowanych PostgreSQL i pgAdmin, tak jak wcześniej.
+Wybierz **własną bazę** → PPM → **Query Tool**. Nie wykonuj zadań w bazie
+innego studenta ani w bazie systemowej.
+
+1. Pobierz [00_setup.sql](assets/sql/rsod-lab567/00_setup.sql).
+2. Otwórz go w Query Tool przez **Open File**, zaznacz **cały plik** i wykonaj.
+3. W Messages sprawdź zakończenie, następnie odśwież **Schemas** w drzewie.
+4. Zestaw tworzy osobny schemat `proc_lab`. Nie zmienia `shop_lab` z poprzednich zajęć.
+5. Otwórz [01_check.sql](assets/sql/rsod-lab567/01_check.sql) i sprawdź dane.
+
+Skrypt startowy uruchom **raz**. Gdy `proc_lab` już istnieje, nie usuwaj schematu
+ani nie uruchamiaj go ponownie. Jeśli przypadkowo powtórzony skrypt zwrócił błąd,
+wykonaj osobno `ROLLBACK;` i sprawdź istniejące dane. Skrypt nie nadpisuje obiektów.
+
+| product_id | product_name | category | price | stock | supplier |
+|---|---|---|---:|---:|---|
+| 1 | Laptop | computers | 3000.00 | 5 | Acme |
+| 2 | Monitor | displays | 800.00 | 10 | NULL |
+| 3 | Keyboard | accessories | 100.00 | 20 | Acme |
+| 4 | Mouse | accessories | 50.00 | 0 | NULL |
+| 5 | Router | network | 200.00 | 8 | NetCo |
+
+Kontrola: **5 rekordów, 43 sztuki, wartość zapasu 26600.00 PLN**.
+NULL oznacza brak wartości, nie tekst. `price` to `numeric(10,2)`, `stock` to
+`integer` z ograniczeniem `stock >= 0`. Mniejszy zestaw zachowuje znany kontekst
+sklepu, ale jest niezależny od danych poprzedniego bloku.
+
+## Jak uruchamiać i zapisywać kod
+
+- Zapisuj pracę w pliku `labNN_numer_albumu.sql`, rozdzielając zadania komentarzami,
+  np. `-- Task 03`. Nie nadpisuj skryptu startowego.
+- Zaznaczaj **cały blok** od `DO $$` do końcowego `$$;` i używaj przycisku
+  wykonania w Query Tool. Samo zaznaczenie wnętrza bloku nie wystarczy.
+- Komunikaty `RAISE NOTICE` odczytuj w **Messages**. Wyniki zwykłego `SELECT`
+  oraz wywołań funkcji przez `SELECT` znajdziesz w **Data Output**.
+- W ustawieniach Query Tool pozostaw **Auto commit** włączone. Wyjątkiem są
+  wyraźnie oznaczone testy `BEGIN; ... ROLLBACK;`, które wykonujesz w całości.
+- Rozwijane kontrole pokazują oczekiwany rezultat wersji początkowej. Po zmianie
+  parametrów samodzielnie przewiduj nowy wynik. Komunikaty systemowe zależą od
+  wersji i języka serwera; sprawdzaj sens i SQLSTATE, nie tylko dokładny tekst błędu.
+
+Po celowym błędzie wykonuj następny przykład osobno. Jeśli sesja zgłasza
+`current transaction is aborted`, wykonaj `ROLLBACK;`, a następnie ponów
+właściwe zadanie. Nie używaj tej instrukcji w środku niedokończonego przykładu.
+
+Pobierz [plik z przykładami na start](assets/sql/rsod-lab567/05_start.sql) — zawiera
+tylko przykłady prowadzone, nie komplet rozwiązań. Uruchamiaj wybrany przykład,
+nie cały plik jednocześnie. Własne rozwiązania zapisuj w osobnym pliku.
+
+## Zadania
+
+### Blok, kod programu i transakcja to różne rzeczy
+
+W `DO $$ ... $$;` delimitery `$$` otaczają tekst programu. `DECLARE` jest
+opcjonalną sekcją deklaracji; po nim występują `BEGIN`, instrukcje i `END;`.
+**Nie dodawaj średnika tuż po proceduralnym BEGIN.** Średniki kończą deklaracje
+oraz instrukcje. `DO` nie tworzy trwałej funkcji; wykonuje blok jednorazowo.
+
+Proceduralne `BEGIN ... END` grupuje instrukcje programu. SQL-owe `BEGIN;`
+rozpoczyna transakcję. Na tym etapie prawie wszystkie bloki tylko czytają dane
+lub obliczają wartości lokalne; nie zatrzymują się, aby pytać użytkownika o dane.
+Parametry ćwiczenia zmieniasz w kodzie przed kolejnym uruchomieniem.
+
+### Zadanie 1. Wykonaj pierwszy blok DO
+
+Wykonaj cały przykład, od DO do końcowego średnika. Otwórz Messages i odszukaj komunikat. Następnie zmień jego tekst i wykonaj ponownie. Do kontroli zachowaj wersję początkową.
+
+**Przykład na start:**
+
+```sql
+DO $$
+BEGIN
+    RAISE NOTICE 'Hello from PostgreSQL';
+END;
+$$;
+```
+
+**Wskazówka:** Nie zaznaczaj tylko RAISE NOTICE. Zewnętrzny SQL wysyła do serwera cały blok jako jedną instrukcję.
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Messages — komunikaty programu:**
+
+```text
+Hello from PostgreSQL
+```
+
+
+</details>
+
+### Zadanie 2. Zadeklaruj zmienną
+
+Uruchom przykład z DECLARE. Zmień v_name na własny krótki tekst i sprawdź komunikat. Nazwa zmiennej pozostaje taka sama, zmienia się jej wartość.
+
+**Przykład na start:**
+
+```sql
+DO $$
+DECLARE
+    v_name text := 'Student';
+BEGIN
+    RAISE NOTICE 'Hello, %', v_name;
+END;
+$$;
+```
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Messages — komunikaty programu:**
+
+```text
+Hello, Student
+```
+
+
+</details>
+
+### Zadanie 3. Zmień wartość przez przypisanie
+
+Zadeklaruj v_quantity typu integer z wartością 3. Wypisz ją, dodaj 2 przez := i wypisz ponownie. Użyj dwóch komunikatów o formacie podanym w kontroli.
+
+**Wskazówka:** Przypisanie zmienia zmienną tylko w bieżącym wykonaniu bloku. Ponowne uruchomienie zaczyna od 3.
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Messages — komunikaty programu:**
+
+```text
+Before: 3
+After: 5
+```
+
+
+</details>
+
+### Zadanie 4. Połącz typy i wartości
+
+Uruchom blok, a następnie zastąp nazwy i liczby własnymi wartościami. Wskaż text, integer, numeric i boolean. Zwróć uwagę, że literał logiczny true nie wymaga apostrofów.
+
+**Przykład na start:**
+
+```sql
+DO $$
+DECLARE
+    v_name text := 'Keyboard';
+    v_quantity integer := 2;
+    v_price numeric(10,2) := 100.00;
+    v_available boolean := true;
+BEGIN
+    RAISE NOTICE 'Product: %, quantity: %, price: %, available: %',
+        v_name, v_quantity, v_price, v_available;
+END;
+$$;
+```
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Messages — komunikaty programu:**
+
+```text
+Product: Keyboard, quantity: 2, price: 100.00, available: t
+```
+
+
+</details>
+
+### Zadanie 5. Oblicz wartość pozycji
+
+Zadeklaruj cenę 100.00 i ilość 3. Przypisz ich iloczyn do v_total typu numeric(10,2). Wypisz wynik. Zmień ilość na 5 i przewidź nowy wynik przed wykonaniem.
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Messages — komunikaty programu:**
+
+```text
+Line total: 300.00
+```
+
+
+</details>
+
+### Zadanie 6. Użyj stałej do obliczenia brutto
+
+Zadeklaruj v_vat CONSTANT numeric := 0.23 i kwotę netto 100.00. Oblicz brutto jako netto * (1 + v_vat), z wynikiem numeric(10,2). Nie próbuj aktualizować stałej.
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Messages — komunikaty programu:**
+
+```text
+Gross: 123.00
+```
+
+
+</details>
+
+### Zadanie 7. Zobacz domyślne NULL
+
+Zadeklaruj v_quantity integer bez wartości początkowej. Wypisz wartość v_quantity + 1 oraz COALESCE(v_quantity, 0) + 1. Wyjaśnij różnicę; nie utożsamiaj NULL z zerem.
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Messages — komunikaty programu:**
+
+```text
+Without default: <NULL>
+With fallback: 1
+```
+
+
+</details>
+
+### SELECT INTO wewnątrz PL/pgSQL
+
+`SELECT kolumna INTO zmienna FROM ...` zapisuje wynik w zmiennej. W naszych
+zadaniach wyszukiwanie po kluczu głównym daje najwyżej jeden wiersz. Zwykłe INTO
+przy braku wiersza ustawia wynik na NULL, a przy wielu wierszach pobiera pierwszy;
+bez ORDER BY nie zakładaj, który to będzie. Na labie 7 użyjemy **INTO STRICT**,
+aby wymagać dokładnie jednego rekordu.
+
+Stosujemy prefiks `v_` dla zmiennych i alias `p` dla tabeli, np. `p.price`.
+To zapobiega niejednoznaczności między nazwą zmiennej a nazwą kolumny.
+Samodzielny SQL `SELECT ... INTO nowa_tabela` ma inne znaczenie — tutaj
+pracujemy **wewnątrz bloku PL/pgSQL**.
+
+### Zadanie 8. Odczytaj cenę do zmiennej
+
+Wykonaj przykład SELECT INTO dla produktu 2. Wskaż kolumnę źródłową, zmienną docelową i warunek wyboru. Nie jest to tworzenie nowej tabeli.
+
+**Przykład na start:**
+
+```sql
+DO $$
+DECLARE
+    v_price numeric(10,2);
+BEGIN
+    SELECT p.price INTO v_price
+    FROM proc_lab.products AS p
+    WHERE p.product_id = 2;
+    RAISE NOTICE 'Monitor price: %', v_price;
+END;
+$$;
+```
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Messages — komunikaty programu:**
+
+```text
+Monitor price: 800.00
+```
+
+
+</details>
+
+### Zadanie 9. Odczytaj kilka kolumn
+
+Dla produktu 3 odczytaj product_name, price i stock do trzech zmiennych. Wypisz je w jednej wiadomości. Zachowaj zgodność kolejności kolumn i zmiennych.
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Messages — komunikaty programu:**
+
+```text
+Product: Keyboard, price: 100.00, stock: 20
+```
+
+
+</details>
+
+### Zadanie 10. Połącz odczyt i obliczenie
+
+Dla Routera (id 5) odczytaj cenę i stan, oblicz wartość zapasu i wypisz wynik. Odczyt zmiennych nie aktualizuje rekordu.
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Messages — komunikaty programu:**
+
+```text
+Router stock value: 1600.00
+```
+
+
+</details>
+
+### Zadanie 11. Zapisz wynik agregacji
+
+Zapisz COUNT(*) w zmiennej bigint i SUM(stock) w drugiej zmiennej bigint. Wypisz liczbę produktów oraz łączny stan. Zwróć uwagę, że wynik COUNT ma typ bigint.
+
+**Przykład na start:**
+
+```sql
+DO $$
+DECLARE
+    v_count bigint;
+    v_total_stock bigint;
+BEGIN
+    SELECT COUNT(*), SUM(p.stock) INTO v_count, v_total_stock
+    FROM proc_lab.products AS p;
+    RAISE NOTICE 'Products: %, total stock: %', v_count, v_total_stock;
+END;
+$$;
+```
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Messages — komunikaty programu:**
+
+```text
+Products: 5, total stock: 43
+```
+
+
+</details>
+
+### Zadanie 12. Pobierz typ przez %TYPE
+
+Zadeklaruj v_price jako proc_lab.products.price%TYPE. Odczytaj cenę Laptopa i wypisz. Wskaż, do której kolumny odwołuje się deklaracja.
+
+**Wskazówka:** %TYPE przejmuje typ kolumny, ale nie jej wartości, DEFAULT ani ograniczenia NOT NULL.
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Messages — komunikaty programu:**
+
+```text
+Laptop price: 3000.00
+```
+
+
+</details>
+
+### Co mówi FOUND?
+
+Po `SELECT INTO` zmienna logiczna FOUND informuje, czy odczytano wiersz.
+Nie mówi, czy odczytana kolumna ma wartość różną od NULL. Sprawdzaj ją od razu
+po instrukcji, której wynik Cię interesuje: kolejne polecenia mogą ją zmienić.
+
+### Zadanie 13. Sprawdź brak rekordu i FOUND
+
+Uruchom SELECT INTO szukający id 999. Zapisz FOUND do v_found bezpośrednio po SELECT, przed innymi zapytaniami, i wypisz wynik oraz cenę. Wyjaśnij brak błędu przy zwykłym INTO.
+
+**Przykład na start:**
+
+```sql
+DO $$
+DECLARE
+    v_price numeric(10,2) := 123;
+    v_found boolean;
+BEGIN
+    SELECT p.price INTO v_price FROM proc_lab.products AS p WHERE p.product_id = 999;
+    v_found := FOUND;
+    RAISE NOTICE 'Found: %, price: %', v_found, v_price;
+END;
+$$;
+```
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Messages — komunikaty programu:**
+
+```text
+Found: f, price: <NULL>
+```
+
+
+</details>
+
+### Zadanie 14. Rozróżnij zero wierszy i NULL w kolumnie
+
+Odczytaj supplier produktu 2 i od razu zapamiętaj FOUND. Dostawca tego produktu jest NULL, ale produkt istnieje. Porównaj z zadaniem 13.
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Messages — komunikaty programu:**
+
+```text
+Found: t, supplier: <NULL>
+```
+
+
+</details>
+
+### Zadanie 15. Napisz własny raport jednego produktu
+
+Samodzielnie napisz kompletny DO. Dla id 1 odczytaj nazwę, cenę i stan. Policz zapas oraz cenę po rabacie 10%. Wypisz nazwę, wartość zapasu i cenę po rabacie. Nie aktualizuj products.
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Messages — komunikaty programu:**
+
+```text
+Product: Laptop, stock value: 15000.00, discount price: 2700.00
+```
+
+
+</details>
+
+### Zadanie 16. Sprawdź dzielenie całkowite — dodatkowe
+
+Dodatkowo: wypisz 5 / 2 oraz 5::numeric / 2, zaokrąglając drugi wynik do dwóch miejsc. Wyjaśnij wpływ typów operandów.
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Messages — komunikaty programu:**
+
+```text
+Integer: 2, numeric: 2.50
+```
+
+
+</details>
+
+### Zadanie 17. Przećwicz zakres zmiennych — dodatkowe
+
+Dodatkowo: zadeklaruj v_value = 10 w bloku zewnętrznym i v_value = 20 w podbloku. Wypisz obie wartości we właściwych miejscach, następnie jeszcze raz wartość zewnętrzną.
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Messages — komunikaty programu:**
+
+```text
+Outer before: 10
+Inner: 20
+Outer after: 10
+```
+
+
+</details>
+
+### Zadanie 18. Połącz średnią i wartość zapasu — dodatkowe
+
+Dodatkowo: w jednym SELECT INTO odczytaj średnią cenę oraz SUM(price * stock). Wypisz oba wyniki zaokrąglone do dwóch miejsc. Nie zastępuj tego pętlą.
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Messages — komunikaty programu:**
+
+```text
+Mean price: 830.00, stock value: 26600.00
+```
+
+
+</details>
+
+## Co pokazać prowadzącemu
+
+Zachowaj pełny plik z ponumerowanymi zadaniami. Przy omówieniu:
+
+1. Wykonaj cały DO i wskaż komunikaty w Messages.
+2. Wyjaśnij := oraz domyślną wartość niezainicjalizowanej zmiennej.
+3. Porównaj brak rekordu z rekordem zawierającym NULL na podstawie FOUND.
+4. Pokaż samodzielny raport z zadania 15 i uzasadnij wynik.
+
+## Gdy coś nie działa
+
+| Objaw | Co sprawdzić |
+|---|---|
+| Nie widzę wartości po DO | RAISE NOTICE odczytaj w Messages; DO nie tworzy tabeli wynikowej. |
+| Błąd przy DECLARE lub zmiennej | Wykonaj cały blok, nie samo wnętrze. |
+| Błąd tuż po BEGIN | W PL/pgSQL po BEGIN nie ma średnika; po END jest średnik. |
+| Brak schematu proc_lab | Sprawdź bazę połączenia i przygotowanie danych z labu 5. |
+| Transakcja jest przerwana | Wykonaj osobno ROLLBACK; po celowym błędzie w jawnej transakcji. |
+| Komunikaty mają inne brzmienie | Porównaj znaczenie oraz kod SQLSTATE; lokalizacja serwera może zmieniać tekst. |
+
+## Dokumentacja
+
+[Struktura bloków](https://www.postgresql.org/docs/16/plpgsql-structure.html), [deklaracje](https://www.postgresql.org/docs/16/plpgsql-declarations.html) i [SELECT INTO oraz FOUND](https://www.postgresql.org/docs/16/plpgsql-statements.html).
+
+## Potwierdzenie zaliczenia
+
+Pokaż prowadzącemu swój plik `.sql` i wyjaśnij wskazane wyniki. Dopiero po
+**ustnym zaliczeniu całego laboratorium 5** zapisz potwierdzenie. Nie zgłaszamy
+oddzielnych zadań do sprawdzenia. Wybierz swoją dotychczasową grupę; datę i czas
+zapisze serwer. Ponowna próba dla tego samego e-maila i laboratorium nie tworzy
+drugiego wpisu.
+
+```{=html}
+<div id="lab-confirmation" data-lab="lab05" data-endpoint="https://sebastianzajac.pl/rsod-quiz/lab-progress.php" style="padding:20px;border:1px solid #ccd8e4;border-radius:8px">
+<form>
+<p><label>E-mail WAT: <input name="email" type="email" autocomplete="email" maxlength="254" required></label></p>
+<p><label>Grupa: <select name="group" required><option value="">Wybierz grupę</option><option value="1">Grupa 1</option><option value="2">Grupa 2</option><option value="3">Grupa 3</option></select></label></p>
+<p><label><input type="checkbox" required> Prowadzący ustnie zaliczył mi całe laboratorium 5.</label></p>
+<button type="submit">Prowadzący zaliczył laboratorium 5 — zapisz potwierdzenie</button>
+</form><p role="status" aria-live="polite"></p></div>
+<script src="assets/js/lab-confirmation.js"></script>
+```

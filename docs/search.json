@@ -1347,5 +1347,313 @@
       "Laboratoria",
       "Laboratorium 4 — złączenia i iloczyn kartezjański"
     ]
+  },
+  {
+    "objectID": "laboratorium5.html",
+    "href": "laboratorium5.html",
+    "title": "Laboratorium 5 — PL/pgSQL: bloki, zmienne i odczyt danych",
+    "section": "",
+    "text": "Pracujemy w PL/pgSQL, czyli języku proceduralnym PostgreSQL. Nazwa PL/SQL dotyczy Oracle; nie zmieniamy silnika ani programu pgAdmin.",
+    "crumbs": [
+      "Laboratoria",
+      "Laboratorium 5 — PL/pgSQL: bloki, zmienne i odczyt danych"
+    ]
+  },
+  {
+    "objectID": "laboratorium5.html#plan-90-minut",
+    "href": "laboratorium5.html#plan-90-minut",
+    "title": "Laboratorium 5 — PL/pgSQL: bloki, zmienne i odczyt danych",
+    "section": "Plan — 90 minut",
+    "text": "Plan — 90 minut\n\n\n\nCzas\nPraca\n\n\n\n\n0–10 min\nTest z SQL\n\n\n10–20 min\nPrzygotowanie danych, DO i Messages\n\n\n20–40 min\nZadania 1–7: zmienne i obliczenia\n\n\n40–65 min\nZadania 8–12: SELECT INTO i agregacje\n\n\n65–85 min\nZadania 13–15: FOUND i samodzielny raport\n\n\n85–90 min\nOmówienie i potwierdzenie\n\n\n\nZadania 1–15 to ścieżka podstawowa, a 16–18 to rozszerzenia. Wykonuj zadania po kolei; funkcje z laboratorium 7 są używane dalej w tym bloku.",
+    "crumbs": [
+      "Laboratoria",
+      "Laboratorium 5 — PL/pgSQL: bloki, zmienne i odczyt danych"
+    ]
+  },
+  {
+    "objectID": "laboratorium5.html#test-z-sql-10-minut",
+    "href": "laboratorium5.html#test-z-sql-10-minut",
+    "title": "Laboratorium 5 — PL/pgSQL: bloki, zmienne i odczyt danych",
+    "section": "Test z SQL — 10 minut",
+    "text": "Test z SQL — 10 minut\nOsiem pytań z laboratoriów 2–4: warunki, agregacje, podzapytania i złączenia. Pracuj samodzielnie. Każde pytanie ma jedną poprawną odpowiedź i jest warte 1 punkt. Wynik trafi do podsumowania prowadzącego jako lab05-start. Ten test nie wymaga jeszcze znajomości PL/pgSQL.",
+    "crumbs": [
+      "Laboratoria",
+      "Laboratorium 5 — PL/pgSQL: bloki, zmienne i odczyt danych"
+    ]
+  },
+  {
+    "objectID": "laboratorium5.html#przygotowanie-windows-i-pgadmin",
+    "href": "laboratorium5.html#przygotowanie-windows-i-pgadmin",
+    "title": "Laboratorium 5 — PL/pgSQL: bloki, zmienne i odczyt danych",
+    "section": "Przygotowanie — Windows i pgAdmin",
+    "text": "Przygotowanie — Windows i pgAdmin\nKorzystaj z zainstalowanych PostgreSQL i pgAdmin, tak jak wcześniej. Wybierz własną bazę → PPM → Query Tool. Nie wykonuj zadań w bazie innego studenta ani w bazie systemowej.\n\nPobierz 00_setup.sql.\nOtwórz go w Query Tool przez Open File, zaznacz cały plik i wykonaj.\nW Messages sprawdź zakończenie, następnie odśwież Schemas w drzewie.\nZestaw tworzy osobny schemat proc_lab. Nie zmienia shop_lab z poprzednich zajęć.\nOtwórz 01_check.sql i sprawdź dane.\n\nSkrypt startowy uruchom raz. Gdy proc_lab już istnieje, nie usuwaj schematu ani nie uruchamiaj go ponownie. Jeśli przypadkowo powtórzony skrypt zwrócił błąd, wykonaj osobno ROLLBACK; i sprawdź istniejące dane. Skrypt nie nadpisuje obiektów.\n\n\n\nproduct_id\nproduct_name\ncategory\nprice\nstock\nsupplier\n\n\n\n\n1\nLaptop\ncomputers\n3000.00\n5\nAcme\n\n\n2\nMonitor\ndisplays\n800.00\n10\nNULL\n\n\n3\nKeyboard\naccessories\n100.00\n20\nAcme\n\n\n4\nMouse\naccessories\n50.00\n0\nNULL\n\n\n5\nRouter\nnetwork\n200.00\n8\nNetCo\n\n\n\nKontrola: 5 rekordów, 43 sztuki, wartość zapasu 26600.00 PLN. NULL oznacza brak wartości, nie tekst. price to numeric(10,2), stock to integer z ograniczeniem stock &gt;= 0. Mniejszy zestaw zachowuje znany kontekst sklepu, ale jest niezależny od danych poprzedniego bloku.",
+    "crumbs": [
+      "Laboratoria",
+      "Laboratorium 5 — PL/pgSQL: bloki, zmienne i odczyt danych"
+    ]
+  },
+  {
+    "objectID": "laboratorium5.html#jak-uruchamiać-i-zapisywać-kod",
+    "href": "laboratorium5.html#jak-uruchamiać-i-zapisywać-kod",
+    "title": "Laboratorium 5 — PL/pgSQL: bloki, zmienne i odczyt danych",
+    "section": "Jak uruchamiać i zapisywać kod",
+    "text": "Jak uruchamiać i zapisywać kod\n\nZapisuj pracę w pliku labNN_numer_albumu.sql, rozdzielając zadania komentarzami, np. -- Task 03. Nie nadpisuj skryptu startowego.\nZaznaczaj cały blok od DO $$ do końcowego $$; i używaj przycisku wykonania w Query Tool. Samo zaznaczenie wnętrza bloku nie wystarczy.\nKomunikaty RAISE NOTICE odczytuj w Messages. Wyniki zwykłego SELECT oraz wywołań funkcji przez SELECT znajdziesz w Data Output.\nW ustawieniach Query Tool pozostaw Auto commit włączone. Wyjątkiem są wyraźnie oznaczone testy BEGIN; ... ROLLBACK;, które wykonujesz w całości.\nRozwijane kontrole pokazują oczekiwany rezultat wersji początkowej. Po zmianie parametrów samodzielnie przewiduj nowy wynik. Komunikaty systemowe zależą od wersji i języka serwera; sprawdzaj sens i SQLSTATE, nie tylko dokładny tekst błędu.\n\nPo celowym błędzie wykonuj następny przykład osobno. Jeśli sesja zgłasza current transaction is aborted, wykonaj ROLLBACK;, a następnie ponów właściwe zadanie. Nie używaj tej instrukcji w środku niedokończonego przykładu.\nPobierz plik z przykładami na start — zawiera tylko przykłady prowadzone, nie komplet rozwiązań. Uruchamiaj wybrany przykład, nie cały plik jednocześnie. Własne rozwiązania zapisuj w osobnym pliku.",
+    "crumbs": [
+      "Laboratoria",
+      "Laboratorium 5 — PL/pgSQL: bloki, zmienne i odczyt danych"
+    ]
+  },
+  {
+    "objectID": "laboratorium5.html#zadania",
+    "href": "laboratorium5.html#zadania",
+    "title": "Laboratorium 5 — PL/pgSQL: bloki, zmienne i odczyt danych",
+    "section": "Zadania",
+    "text": "Zadania\n\nBlok, kod programu i transakcja to różne rzeczy\nW DO $$ ... $$; delimitery $$ otaczają tekst programu. DECLARE jest opcjonalną sekcją deklaracji; po nim występują BEGIN, instrukcje i END;. Nie dodawaj średnika tuż po proceduralnym BEGIN. Średniki kończą deklaracje oraz instrukcje. DO nie tworzy trwałej funkcji; wykonuje blok jednorazowo.\nProceduralne BEGIN ... END grupuje instrukcje programu. SQL-owe BEGIN; rozpoczyna transakcję. Na tym etapie prawie wszystkie bloki tylko czytają dane lub obliczają wartości lokalne; nie zatrzymują się, aby pytać użytkownika o dane. Parametry ćwiczenia zmieniasz w kodzie przed kolejnym uruchomieniem.\n\n\nZadanie 1. Wykonaj pierwszy blok DO\nWykonaj cały przykład, od DO do końcowego średnika. Otwórz Messages i odszukaj komunikat. Następnie zmień jego tekst i wykonaj ponownie. Do kontroli zachowaj wersję początkową.\nPrzykład na start:\nDO $$\nBEGIN\n    RAISE NOTICE 'Hello from PostgreSQL';\nEND;\n$$;\nWskazówka: Nie zaznaczaj tylko RAISE NOTICE. Zewnętrzny SQL wysyła do serwera cały blok jako jedną instrukcję.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nHello from PostgreSQL\n\n\n\nZadanie 2. Zadeklaruj zmienną\nUruchom przykład z DECLARE. Zmień v_name na własny krótki tekst i sprawdź komunikat. Nazwa zmiennej pozostaje taka sama, zmienia się jej wartość.\nPrzykład na start:\nDO $$\nDECLARE\n    v_name text := 'Student';\nBEGIN\n    RAISE NOTICE 'Hello, %', v_name;\nEND;\n$$;\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nHello, Student\n\n\n\nZadanie 3. Zmień wartość przez przypisanie\nZadeklaruj v_quantity typu integer z wartością 3. Wypisz ją, dodaj 2 przez := i wypisz ponownie. Użyj dwóch komunikatów o formacie podanym w kontroli.\nWskazówka: Przypisanie zmienia zmienną tylko w bieżącym wykonaniu bloku. Ponowne uruchomienie zaczyna od 3.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nBefore: 3\nAfter: 5\n\n\n\nZadanie 4. Połącz typy i wartości\nUruchom blok, a następnie zastąp nazwy i liczby własnymi wartościami. Wskaż text, integer, numeric i boolean. Zwróć uwagę, że literał logiczny true nie wymaga apostrofów.\nPrzykład na start:\nDO $$\nDECLARE\n    v_name text := 'Keyboard';\n    v_quantity integer := 2;\n    v_price numeric(10,2) := 100.00;\n    v_available boolean := true;\nBEGIN\n    RAISE NOTICE 'Product: %, quantity: %, price: %, available: %',\n        v_name, v_quantity, v_price, v_available;\nEND;\n$$;\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nProduct: Keyboard, quantity: 2, price: 100.00, available: t\n\n\n\nZadanie 5. Oblicz wartość pozycji\nZadeklaruj cenę 100.00 i ilość 3. Przypisz ich iloczyn do v_total typu numeric(10,2). Wypisz wynik. Zmień ilość na 5 i przewidź nowy wynik przed wykonaniem.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nLine total: 300.00\n\n\n\nZadanie 6. Użyj stałej do obliczenia brutto\nZadeklaruj v_vat CONSTANT numeric := 0.23 i kwotę netto 100.00. Oblicz brutto jako netto * (1 + v_vat), z wynikiem numeric(10,2). Nie próbuj aktualizować stałej.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nGross: 123.00\n\n\n\nZadanie 7. Zobacz domyślne NULL\nZadeklaruj v_quantity integer bez wartości początkowej. Wypisz wartość v_quantity + 1 oraz COALESCE(v_quantity, 0) + 1. Wyjaśnij różnicę; nie utożsamiaj NULL z zerem.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nWithout default: &lt;NULL&gt;\nWith fallback: 1\n\n\n\nSELECT INTO wewnątrz PL/pgSQL\nSELECT kolumna INTO zmienna FROM ... zapisuje wynik w zmiennej. W naszych zadaniach wyszukiwanie po kluczu głównym daje najwyżej jeden wiersz. Zwykłe INTO przy braku wiersza ustawia wynik na NULL, a przy wielu wierszach pobiera pierwszy; bez ORDER BY nie zakładaj, który to będzie. Na labie 7 użyjemy INTO STRICT, aby wymagać dokładnie jednego rekordu.\nStosujemy prefiks v_ dla zmiennych i alias p dla tabeli, np. p.price. To zapobiega niejednoznaczności między nazwą zmiennej a nazwą kolumny. Samodzielny SQL SELECT ... INTO nowa_tabela ma inne znaczenie — tutaj pracujemy wewnątrz bloku PL/pgSQL.\n\n\nZadanie 8. Odczytaj cenę do zmiennej\nWykonaj przykład SELECT INTO dla produktu 2. Wskaż kolumnę źródłową, zmienną docelową i warunek wyboru. Nie jest to tworzenie nowej tabeli.\nPrzykład na start:\nDO $$\nDECLARE\n    v_price numeric(10,2);\nBEGIN\n    SELECT p.price INTO v_price\n    FROM proc_lab.products AS p\n    WHERE p.product_id = 2;\n    RAISE NOTICE 'Monitor price: %', v_price;\nEND;\n$$;\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nMonitor price: 800.00\n\n\n\nZadanie 9. Odczytaj kilka kolumn\nDla produktu 3 odczytaj product_name, price i stock do trzech zmiennych. Wypisz je w jednej wiadomości. Zachowaj zgodność kolejności kolumn i zmiennych.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nProduct: Keyboard, price: 100.00, stock: 20\n\n\n\nZadanie 10. Połącz odczyt i obliczenie\nDla Routera (id 5) odczytaj cenę i stan, oblicz wartość zapasu i wypisz wynik. Odczyt zmiennych nie aktualizuje rekordu.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nRouter stock value: 1600.00\n\n\n\nZadanie 11. Zapisz wynik agregacji\nZapisz COUNT(*) w zmiennej bigint i SUM(stock) w drugiej zmiennej bigint. Wypisz liczbę produktów oraz łączny stan. Zwróć uwagę, że wynik COUNT ma typ bigint.\nPrzykład na start:\nDO $$\nDECLARE\n    v_count bigint;\n    v_total_stock bigint;\nBEGIN\n    SELECT COUNT(*), SUM(p.stock) INTO v_count, v_total_stock\n    FROM proc_lab.products AS p;\n    RAISE NOTICE 'Products: %, total stock: %', v_count, v_total_stock;\nEND;\n$$;\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nProducts: 5, total stock: 43\n\n\n\nZadanie 12. Pobierz typ przez %TYPE\nZadeklaruj v_price jako proc_lab.products.price%TYPE. Odczytaj cenę Laptopa i wypisz. Wskaż, do której kolumny odwołuje się deklaracja.\nWskazówka: %TYPE przejmuje typ kolumny, ale nie jej wartości, DEFAULT ani ograniczenia NOT NULL.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nLaptop price: 3000.00\n\n\n\nCo mówi FOUND?\nPo SELECT INTO zmienna logiczna FOUND informuje, czy odczytano wiersz. Nie mówi, czy odczytana kolumna ma wartość różną od NULL. Sprawdzaj ją od razu po instrukcji, której wynik Cię interesuje: kolejne polecenia mogą ją zmienić.\n\n\nZadanie 13. Sprawdź brak rekordu i FOUND\nUruchom SELECT INTO szukający id 999. Zapisz FOUND do v_found bezpośrednio po SELECT, przed innymi zapytaniami, i wypisz wynik oraz cenę. Wyjaśnij brak błędu przy zwykłym INTO.\nPrzykład na start:\nDO $$\nDECLARE\n    v_price numeric(10,2) := 123;\n    v_found boolean;\nBEGIN\n    SELECT p.price INTO v_price FROM proc_lab.products AS p WHERE p.product_id = 999;\n    v_found := FOUND;\n    RAISE NOTICE 'Found: %, price: %', v_found, v_price;\nEND;\n$$;\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nFound: f, price: &lt;NULL&gt;\n\n\n\nZadanie 14. Rozróżnij zero wierszy i NULL w kolumnie\nOdczytaj supplier produktu 2 i od razu zapamiętaj FOUND. Dostawca tego produktu jest NULL, ale produkt istnieje. Porównaj z zadaniem 13.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nFound: t, supplier: &lt;NULL&gt;\n\n\n\nZadanie 15. Napisz własny raport jednego produktu\nSamodzielnie napisz kompletny DO. Dla id 1 odczytaj nazwę, cenę i stan. Policz zapas oraz cenę po rabacie 10%. Wypisz nazwę, wartość zapasu i cenę po rabacie. Nie aktualizuj products.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nProduct: Laptop, stock value: 15000.00, discount price: 2700.00\n\n\n\nZadanie 16. Sprawdź dzielenie całkowite — dodatkowe\nDodatkowo: wypisz 5 / 2 oraz 5::numeric / 2, zaokrąglając drugi wynik do dwóch miejsc. Wyjaśnij wpływ typów operandów.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nInteger: 2, numeric: 2.50\n\n\n\nZadanie 17. Przećwicz zakres zmiennych — dodatkowe\nDodatkowo: zadeklaruj v_value = 10 w bloku zewnętrznym i v_value = 20 w podbloku. Wypisz obie wartości we właściwych miejscach, następnie jeszcze raz wartość zewnętrzną.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nOuter before: 10\nInner: 20\nOuter after: 10\n\n\n\nZadanie 18. Połącz średnią i wartość zapasu — dodatkowe\nDodatkowo: w jednym SELECT INTO odczytaj średnią cenę oraz SUM(price * stock). Wypisz oba wyniki zaokrąglone do dwóch miejsc. Nie zastępuj tego pętlą.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nMean price: 830.00, stock value: 26600.00",
+    "crumbs": [
+      "Laboratoria",
+      "Laboratorium 5 — PL/pgSQL: bloki, zmienne i odczyt danych"
+    ]
+  },
+  {
+    "objectID": "laboratorium5.html#co-pokazać-prowadzącemu",
+    "href": "laboratorium5.html#co-pokazać-prowadzącemu",
+    "title": "Laboratorium 5 — PL/pgSQL: bloki, zmienne i odczyt danych",
+    "section": "Co pokazać prowadzącemu",
+    "text": "Co pokazać prowadzącemu\nZachowaj pełny plik z ponumerowanymi zadaniami. Przy omówieniu:\n\nWykonaj cały DO i wskaż komunikaty w Messages.\nWyjaśnij := oraz domyślną wartość niezainicjalizowanej zmiennej.\nPorównaj brak rekordu z rekordem zawierającym NULL na podstawie FOUND.\nPokaż samodzielny raport z zadania 15 i uzasadnij wynik.",
+    "crumbs": [
+      "Laboratoria",
+      "Laboratorium 5 — PL/pgSQL: bloki, zmienne i odczyt danych"
+    ]
+  },
+  {
+    "objectID": "laboratorium5.html#gdy-coś-nie-działa",
+    "href": "laboratorium5.html#gdy-coś-nie-działa",
+    "title": "Laboratorium 5 — PL/pgSQL: bloki, zmienne i odczyt danych",
+    "section": "Gdy coś nie działa",
+    "text": "Gdy coś nie działa\n\n\n\n\n\n\n\nObjaw\nCo sprawdzić\n\n\n\n\nNie widzę wartości po DO\nRAISE NOTICE odczytaj w Messages; DO nie tworzy tabeli wynikowej.\n\n\nBłąd przy DECLARE lub zmiennej\nWykonaj cały blok, nie samo wnętrze.\n\n\nBłąd tuż po BEGIN\nW PL/pgSQL po BEGIN nie ma średnika; po END jest średnik.\n\n\nBrak schematu proc_lab\nSprawdź bazę połączenia i przygotowanie danych z labu 5.\n\n\nTransakcja jest przerwana\nWykonaj osobno ROLLBACK; po celowym błędzie w jawnej transakcji.\n\n\nKomunikaty mają inne brzmienie\nPorównaj znaczenie oraz kod SQLSTATE; lokalizacja serwera może zmieniać tekst.",
+    "crumbs": [
+      "Laboratoria",
+      "Laboratorium 5 — PL/pgSQL: bloki, zmienne i odczyt danych"
+    ]
+  },
+  {
+    "objectID": "laboratorium5.html#dokumentacja",
+    "href": "laboratorium5.html#dokumentacja",
+    "title": "Laboratorium 5 — PL/pgSQL: bloki, zmienne i odczyt danych",
+    "section": "Dokumentacja",
+    "text": "Dokumentacja\nStruktura bloków, deklaracje i SELECT INTO oraz FOUND.",
+    "crumbs": [
+      "Laboratoria",
+      "Laboratorium 5 — PL/pgSQL: bloki, zmienne i odczyt danych"
+    ]
+  },
+  {
+    "objectID": "laboratorium5.html#potwierdzenie-zaliczenia",
+    "href": "laboratorium5.html#potwierdzenie-zaliczenia",
+    "title": "Laboratorium 5 — PL/pgSQL: bloki, zmienne i odczyt danych",
+    "section": "Potwierdzenie zaliczenia",
+    "text": "Potwierdzenie zaliczenia\nPokaż prowadzącemu swój plik .sql i wyjaśnij wskazane wyniki. Dopiero po ustnym zaliczeniu całego laboratorium 5 zapisz potwierdzenie. Nie zgłaszamy oddzielnych zadań do sprawdzenia. Wybierz swoją dotychczasową grupę; datę i czas zapisze serwer. Ponowna próba dla tego samego e-maila i laboratorium nie tworzy drugiego wpisu.\n\n\nE-mail WAT: \nGrupa: Wybierz grupęGrupa 1Grupa 2Grupa 3\n Prowadzący ustnie zaliczył mi całe laboratorium 5.\nProwadzący zaliczył laboratorium 5 — zapisz potwierdzenie",
+    "crumbs": [
+      "Laboratoria",
+      "Laboratorium 5 — PL/pgSQL: bloki, zmienne i odczyt danych"
+    ]
+  },
+  {
+    "objectID": "laboratorium6.html",
+    "href": "laboratorium6.html",
+    "title": "Laboratorium 6 — PL/pgSQL: warunki i pętle",
+    "section": "",
+    "text": "Pracujemy w PL/pgSQL, czyli języku proceduralnym PostgreSQL. Nazwa PL/SQL dotyczy Oracle; nie zmieniamy silnika ani programu pgAdmin.",
+    "crumbs": [
+      "Laboratoria",
+      "Laboratorium 6 — PL/pgSQL: warunki i pętle"
+    ]
+  },
+  {
+    "objectID": "laboratorium6.html#plan-90-minut",
+    "href": "laboratorium6.html#plan-90-minut",
+    "title": "Laboratorium 6 — PL/pgSQL: warunki i pętle",
+    "section": "Plan — 90 minut",
+    "text": "Plan — 90 minut\n\n\n\nCzas\nPraca\n\n\n\n\n0–10 min\nPrzypomnienie bloku i zmiennych\n\n\n10–30 min\nZadania 1–6: IF, ELSIF i CASE\n\n\n30–50 min\nZadania 7–11: FOR, WHILE i EXIT\n\n\n50–70 min\nZadania 12–14: pętla po rekordach\n\n\n70–85 min\nZadanie 15: samodzielny raport\n\n\n85–90 min\nOmówienie i potwierdzenie\n\n\n\nZadania 1–15 to ścieżka podstawowa, a 16–18 to rozszerzenia. Wykonuj zadania po kolei; funkcje z laboratorium 7 są używane dalej w tym bloku.",
+    "crumbs": [
+      "Laboratoria",
+      "Laboratorium 6 — PL/pgSQL: warunki i pętle"
+    ]
+  },
+  {
+    "objectID": "laboratorium6.html#przygotowanie",
+    "href": "laboratorium6.html#przygotowanie",
+    "title": "Laboratorium 6 — PL/pgSQL: warunki i pętle",
+    "section": "Przygotowanie",
+    "text": "Przygotowanie\nOtwórz Query Tool we własnej bazie, ze schematem proc_lab z laboratorium 5. Nie uruchamiaj ponownie skryptu tworzącego schemat. Jeśli dopiero zaczynasz, wykonaj przygotowanie z laboratorium 5. 01_check.sql powinien pokazać 5 produktów, 43 sztuki i wartość zapasu 26600.00 PLN.",
+    "crumbs": [
+      "Laboratoria",
+      "Laboratorium 6 — PL/pgSQL: warunki i pętle"
+    ]
+  },
+  {
+    "objectID": "laboratorium6.html#jak-uruchamiać-i-zapisywać-kod",
+    "href": "laboratorium6.html#jak-uruchamiać-i-zapisywać-kod",
+    "title": "Laboratorium 6 — PL/pgSQL: warunki i pętle",
+    "section": "Jak uruchamiać i zapisywać kod",
+    "text": "Jak uruchamiać i zapisywać kod\n\nZapisuj pracę w pliku labNN_numer_albumu.sql, rozdzielając zadania komentarzami, np. -- Task 03. Nie nadpisuj skryptu startowego.\nZaznaczaj cały blok od DO $$ do końcowego $$; i używaj przycisku wykonania w Query Tool. Samo zaznaczenie wnętrza bloku nie wystarczy.\nKomunikaty RAISE NOTICE odczytuj w Messages. Wyniki zwykłego SELECT oraz wywołań funkcji przez SELECT znajdziesz w Data Output.\nW ustawieniach Query Tool pozostaw Auto commit włączone. Wyjątkiem są wyraźnie oznaczone testy BEGIN; ... ROLLBACK;, które wykonujesz w całości.\nRozwijane kontrole pokazują oczekiwany rezultat wersji początkowej. Po zmianie parametrów samodzielnie przewiduj nowy wynik. Komunikaty systemowe zależą od wersji i języka serwera; sprawdzaj sens i SQLSTATE, nie tylko dokładny tekst błędu.\n\nPo celowym błędzie wykonuj następny przykład osobno. Jeśli sesja zgłasza current transaction is aborted, wykonaj ROLLBACK;, a następnie ponów właściwe zadanie. Nie używaj tej instrukcji w środku niedokończonego przykładu.\nPobierz plik z przykładami na start — zawiera tylko przykłady prowadzone, nie komplet rozwiązań. Uruchamiaj wybrany przykład, nie cały plik jednocześnie. Własne rozwiązania zapisuj w osobnym pliku.",
+    "crumbs": [
+      "Laboratoria",
+      "Laboratorium 6 — PL/pgSQL: warunki i pętle"
+    ]
+  },
+  {
+    "objectID": "laboratorium6.html#zadania",
+    "href": "laboratorium6.html#zadania",
+    "title": "Laboratorium 6 — PL/pgSQL: warunki i pętle",
+    "section": "Zadania",
+    "text": "Zadania\n\nWarunki\nDO $$\nDECLARE\n    v_stock integer := 5;\nBEGIN\n    IF v_stock &gt; 0 THEN\n        RAISE NOTICE 'available';\n    ELSE\n        RAISE NOTICE 'out of stock';\n    END IF;\nEND;\n$$;\nWybierana jest pierwsza gałąź, której warunek daje TRUE. FALSE i NULL nie powodują wejścia do THEN. Do sprawdzania braku wartości służy IS NULL, a nie = NULL. Nazwa środkowej gałęzi w PL/pgSQL to ELSIF.\n\n\nZadanie 1. Podejmij decyzję przez IF ELSE\nDla produktu 4 odczytaj stock. Wypisz available, jeśli stan jest dodatni, w przeciwnym razie out of stock. Powtórz dla produktu 1; wtedy oczekujesz available.\nPrzykład na start:\nDO $$\nDECLARE\n    v_stock integer;\nBEGIN\n    SELECT p.stock INTO v_stock FROM proc_lab.products AS p WHERE p.product_id = 4;\n    IF v_stock &gt; 0 THEN\n        RAISE NOTICE 'available';\n    ELSE\n        RAISE NOTICE 'out of stock';\n    END IF;\nEND;\n$$;\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nout of stock\n\n\n\nZadanie 2. Zastosuj ELSIF\nPrzypisz v_stock kolejno 0, 3 i 10 w trzech uruchomieniach. Klasyfikacja: 0 → empty, od 1 do 5 → low, powyżej 5 → sufficient. Do kontroli zapisz wersję v_stock = 3.\nWskazówka: W tym zadaniu przyjmujemy nieujemne stany. Kolejność warunków ma znaczenie.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nlow\n\n\n\nZadanie 3. Obsłuż NULL przed porównaniem\nZadeklaruj v_stock integer bez inicjalizacji. Najpierw sprawdź IS NULL i wypisz unknown, dopiero potem rozważ zero i wartości dodatnie. Dlaczego IF v_stock = NULL nie jest właściwym testem?\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nunknown\n\n\n\nZadanie 4. Oddziel brak produktu od stanu zero\nPrzeczytaj przykład dla id 999: najpierw sprawdzamy NOT FOUND, potem ilość. Wykonaj osobno dla 999, 4 i 1. Wyniki powinny oznaczać trzy różne sytuacje.\nPrzykład na start:\nDO $$\nDECLARE\n    v_id integer := 999;\n    v_stock integer;\nBEGIN\n    SELECT p.stock INTO v_stock FROM proc_lab.products AS p WHERE p.product_id = v_id;\n    IF NOT FOUND THEN\n        RAISE NOTICE 'product missing';\n    ELSIF v_stock = 0 THEN\n        RAISE NOTICE 'out of stock';\n    ELSE\n        RAISE NOTICE 'available';\n    END IF;\nEND;\n$$;\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nproduct missing\n\n\n\nZadanie 5. Przetłumacz status przez CASE\nZadeklaruj v_status text = paid i v_label text. Instrukcją CASE przypisz new → waiting, paid → ready, cancelled → stopped, a w ELSE → unknown. Wypisz etykietę. Sprawdź również nieznany status.\nWskazówka: To proceduralna instrukcja CASE zakończona END CASE, nie wyrażenie CASE w liście SELECT.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nLabel: ready\n\n\n\nZadanie 6. Połącz warunki biznesowe\nDla wymaganej ilości 3 i dostępnego stanu 5 wypisz can fulfill. Warunek wymaga dodatniej ilości i dostatecznego stanu. W przeciwnym przypadku wypisz cannot fulfill. Sprawdź też ilości 0 oraz 6.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\ncan fulfill\n\n\n\nPętla wymaga granicy\nFOR po zakresie liczb ma ustalone granice. WHILE sprawdza warunek przed każdą iteracją. Zwykła LOOP powtarza instrukcje do napotkania EXIT. Zanim uruchomisz WHILE lub LOOP, wskaż, co zbliża ją do zakończenia. Jeśli pomyłka utworzy nieskończoną pętlę, użyj w Query Tool Cancel query (podpowiedź ikony zatrzymania). Nie kończ procesów serwera PostgreSQL w Menedżerze zadań.\n\n\nZadanie 7. Wykonaj pętlę FOR po liczbach\nUruchom przykład wypisujący 1–5. Wskaż automatycznie tworzoną zmienną pętli. Następnie zmień zakres na 3–7 i przewidź liczbę komunikatów.\nPrzykład na start:\nDO $$\nBEGIN\n    FOR v_i IN 1..5 LOOP\n        RAISE NOTICE 'Step: %', v_i;\n    END LOOP;\nEND;\n$$;\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nStep: 1\nStep: 2\nStep: 3\nStep: 4\nStep: 5\n\n\n\nZadanie 8. Dodaj akumulator\nZainicjalizuj v_sum = 0. Przez FOR dodaj liczby od 1 do 5, a po pętli wypisz wynik. Wyjaśnij, dlaczego akumulator powinien zaczynać od 0, a nie od NULL.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nSum: 15\n\n\n\nZadanie 9. Zmieniaj kierunek i krok\nWypisz 5, 3, 1, używając FOR z REVERSE i BY 2. Nie zapisuj pięciu osobnych komunikatów.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nStep: 5\nStep: 3\nStep: 1\n\n\n\nZadanie 10. Przećwicz WHILE\nUruchom przykład wypisujący 1–3. Wskaż inicjalizację, warunek i zmianę licznika. Nie usuwaj zwiększania licznika: mogłoby to utworzyć pętlę bez końca.\nPrzykład na start:\nDO $$\nDECLARE\n    v_i integer := 1;\nBEGIN\n    WHILE v_i &lt;= 3 LOOP\n        RAISE NOTICE 'Step: %', v_i;\n        v_i := v_i + 1;\n    END LOOP;\nEND;\n$$;\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nStep: 1\nStep: 2\nStep: 3\n\n\n\nZadanie 11. Przerwij LOOP przez EXIT WHEN\nUtwórz LOOP z licznikiem od 0. W każdej iteracji zwiększ go, dodaj do sumy i przerwij, gdy suma osiągnie co najmniej 10. Wypisz końcowy licznik i sumę po pętli.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nLast step: 4, sum: 10\n\n\n\nRekord i pętla po wyniku zapytania\nZmienna typu record otrzymuje w każdej iteracji kolejny wiersz wyniku SELECT. Do kolumn odwołujesz się przez kropkę, np. v_product.stock. Wartość zmiennej nie jest „żywym” połączeniem z tabelą: jej zmiana nie wykonuje UPDATE. Gdy wystarcza filtrowanie lub SUM, zwykły SQL jest prostszy; pętlę ćwiczymy jako narzędzie do programów o rzeczywistym przebiegu krok po kroku.\n\n\nZadanie 12. Przejdź po rekordach zapytania\nUruchom przykład. Rekord v_product udostępnia pola wybrane przez SELECT. Zwróć uwagę na ORDER BY, dzięki któremu znamy kolejność komunikatów.\nPrzykład na start:\nDO $$\nDECLARE\n    v_product record;\nBEGIN\n    FOR v_product IN\n        SELECT p.product_id, p.product_name, p.stock\n        FROM proc_lab.products AS p ORDER BY p.product_id\n    LOOP\n        RAISE NOTICE 'Product %: %, stock: %',\n            v_product.product_id, v_product.product_name, v_product.stock;\n    END LOOP;\nEND;\n$$;\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nProduct 1: Laptop, stock: 5\nProduct 2: Monitor, stock: 10\nProduct 3: Keyboard, stock: 20\nProduct 4: Mouse, stock: 0\nProduct 5: Router, stock: 8\n\n\n\nZadanie 13. Połącz pętlę z warunkiem\nPrzejdź po wszystkich produktach po identyfikatorze. Wypisz tylko te, które mają stock = 0, w formacie Need delivery: nazwa. Warunek IF ma znajdować się wewnątrz pętli.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nNeed delivery: Mouse\n\n\n\nZadanie 14. Porównaj akumulator z SUM\nPętlą po produktach policz łączną wartość price * stock. Potem odczytaj tę samą wartość pojedynczym SELECT SUM INTO. Wypisz oba wyniki i porównaj. W zwykłym raporcie wybierz prosty SQL.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nLoop: 26600.00, SQL: 26600.00\n\n\n\nZadanie 15. Napisz raport dostępności\nSamodzielnie połącz FOR po rekordach, IF i dwa liczniki. Policz produkty ze stanem dodatnim oraz ze stanem zerowym. Na końcu wypisz dwa liczniki. Nie sumuj sztuk: liczymy produkty.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nAvailable products: 4, empty products: 1\n\n\n\nZadanie 16. Pomiń iterację przez CONTINUE — dodatkowe\nDodatkowo: przejdź przez 1–6, pomijając liczby parzyste przez CONTINUE WHEN. Do badania parzystości użyj operatora %. Wypisz tylko nieparzyste.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nOdd: 1\nOdd: 3\nOdd: 5\n\n\n\nZadanie 17. Zobacz pusty wynik pętli — dodatkowe\nDodatkowo: przejdź po produktach droższych niż 10000. Zlicz wykonane iteracje. Po pętli wypisz licznik, aby odróżnić brak komunikatów od błędu wykonania.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nIterations: 0\n\n\n\nZadanie 18. Oblicz liczbę dostaw — dodatkowe\nDodatkowo: produkt ma stan 2, a docelowo potrzebujemy co najmniej 10. Jedna dostawa dodaje 3 sztuki. Użyj WHILE do policzenia dostaw oraz końcowego stanu. Dane są lokalnymi zmiennymi, nie aktualizacją tabeli.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nDeliveries: 3, final stock: 11",
+    "crumbs": [
+      "Laboratoria",
+      "Laboratorium 6 — PL/pgSQL: warunki i pętle"
+    ]
+  },
+  {
+    "objectID": "laboratorium6.html#co-pokazać-prowadzącemu",
+    "href": "laboratorium6.html#co-pokazać-prowadzącemu",
+    "title": "Laboratorium 6 — PL/pgSQL: warunki i pętle",
+    "section": "Co pokazać prowadzącemu",
+    "text": "Co pokazać prowadzącemu\nZachowaj pełny plik z ponumerowanymi zadaniami. Przy omówieniu:\n\nPokaż IF i CASE oraz wyjaśnij obsługę NULL.\nWskaż warunek zakończenia każdej napisanej pętli.\nWyjaśnij, co oznacza rekord i skąd pochodzą jego pola.\nPokaż raport z zadania 15 oraz porównanie pętli i SUM z zadania 14.",
+    "crumbs": [
+      "Laboratoria",
+      "Laboratorium 6 — PL/pgSQL: warunki i pętle"
+    ]
+  },
+  {
+    "objectID": "laboratorium6.html#gdy-coś-nie-działa",
+    "href": "laboratorium6.html#gdy-coś-nie-działa",
+    "title": "Laboratorium 6 — PL/pgSQL: warunki i pętle",
+    "section": "Gdy coś nie działa",
+    "text": "Gdy coś nie działa\n\n\n\n\n\n\n\nObjaw\nCo sprawdzić\n\n\n\n\nNie widzę wartości po DO\nRAISE NOTICE odczytaj w Messages; DO nie tworzy tabeli wynikowej.\n\n\nBłąd przy DECLARE lub zmiennej\nWykonaj cały blok, nie samo wnętrze.\n\n\nBłąd tuż po BEGIN\nW PL/pgSQL po BEGIN nie ma średnika; po END jest średnik.\n\n\nBrak schematu proc_lab\nSprawdź bazę połączenia i przygotowanie danych z labu 5.\n\n\nTransakcja jest przerwana\nWykonaj osobno ROLLBACK; po celowym błędzie w jawnej transakcji.\n\n\nKomunikaty mają inne brzmienie\nPorównaj znaczenie oraz kod SQLSTATE; lokalizacja serwera może zmieniać tekst.",
+    "crumbs": [
+      "Laboratoria",
+      "Laboratorium 6 — PL/pgSQL: warunki i pętle"
+    ]
+  },
+  {
+    "objectID": "laboratorium6.html#dokumentacja",
+    "href": "laboratorium6.html#dokumentacja",
+    "title": "Laboratorium 6 — PL/pgSQL: warunki i pętle",
+    "section": "Dokumentacja",
+    "text": "Dokumentacja\nWarunki i pętle.",
+    "crumbs": [
+      "Laboratoria",
+      "Laboratorium 6 — PL/pgSQL: warunki i pętle"
+    ]
+  },
+  {
+    "objectID": "laboratorium6.html#potwierdzenie-zaliczenia",
+    "href": "laboratorium6.html#potwierdzenie-zaliczenia",
+    "title": "Laboratorium 6 — PL/pgSQL: warunki i pętle",
+    "section": "Potwierdzenie zaliczenia",
+    "text": "Potwierdzenie zaliczenia\nPokaż prowadzącemu swój plik .sql i wyjaśnij wskazane wyniki. Dopiero po ustnym zaliczeniu całego laboratorium 6 zapisz potwierdzenie. Nie zgłaszamy oddzielnych zadań do sprawdzenia. Wybierz swoją dotychczasową grupę; datę i czas zapisze serwer. Ponowna próba dla tego samego e-maila i laboratorium nie tworzy drugiego wpisu.\n\n\nE-mail WAT: \nGrupa: Wybierz grupęGrupa 1Grupa 2Grupa 3\n Prowadzący ustnie zaliczył mi całe laboratorium 6.\nProwadzący zaliczył laboratorium 6 — zapisz potwierdzenie",
+    "crumbs": [
+      "Laboratoria",
+      "Laboratorium 6 — PL/pgSQL: warunki i pętle"
+    ]
+  },
+  {
+    "objectID": "laboratorium7.html",
+    "href": "laboratorium7.html",
+    "title": "Laboratorium 7 — PL/pgSQL: funkcje i obsługa wyjątków",
+    "section": "",
+    "text": "Pracujemy w PL/pgSQL, czyli języku proceduralnym PostgreSQL. Nazwa PL/SQL dotyczy Oracle; nie zmieniamy silnika ani programu pgAdmin.",
+    "crumbs": [
+      "Laboratoria",
+      "Laboratorium 7 — PL/pgSQL: funkcje i obsługa wyjątków"
+    ]
+  },
+  {
+    "objectID": "laboratorium7.html#plan-90-minut",
+    "href": "laboratorium7.html#plan-90-minut",
+    "title": "Laboratorium 7 — PL/pgSQL: funkcje i obsługa wyjątków",
+    "section": "Plan — 90 minut",
+    "text": "Plan — 90 minut\n\n\n\n\n\n\n\nCzas\nPraca\n\n\n\n\n0–20 min\nZadania 1–6: definicja, parametry i RETURN\n\n\n20–35 min\nZadanie 7: walidacja argumentów\n\n\n35–55 min\nZadania 8–11: INTO STRICT i wyjątki\n\n\n55–75 min\nZadania 12–14: prowadzony eksperyment ze zmianą i wycofaniem danych\n\n\n75–85 min\nZadanie 15: samodzielna funkcja\n\n\n85–90 min\nOmówienie i potwierdzenie\n\n\n\nZadania 1–15 to ścieżka podstawowa, a 16–18 to rozszerzenia. Wykonuj zadania po kolei; funkcje z laboratorium 7 są używane dalej w tym bloku.",
+    "crumbs": [
+      "Laboratoria",
+      "Laboratorium 7 — PL/pgSQL: funkcje i obsługa wyjątków"
+    ]
+  },
+  {
+    "objectID": "laboratorium7.html#przygotowanie",
+    "href": "laboratorium7.html#przygotowanie",
+    "title": "Laboratorium 7 — PL/pgSQL: funkcje i obsługa wyjątków",
+    "section": "Przygotowanie",
+    "text": "Przygotowanie\nOtwórz Query Tool we własnej bazie, ze schematem proc_lab z laboratorium 5. Nie uruchamiaj ponownie skryptu tworzącego schemat. Jeśli dopiero zaczynasz, wykonaj przygotowanie z laboratorium 5. 01_check.sql powinien pokazać 5 produktów, 43 sztuki i wartość zapasu 26600.00 PLN.",
+    "crumbs": [
+      "Laboratoria",
+      "Laboratorium 7 — PL/pgSQL: funkcje i obsługa wyjątków"
+    ]
+  },
+  {
+    "objectID": "laboratorium7.html#jak-uruchamiać-i-zapisywać-kod",
+    "href": "laboratorium7.html#jak-uruchamiać-i-zapisywać-kod",
+    "title": "Laboratorium 7 — PL/pgSQL: funkcje i obsługa wyjątków",
+    "section": "Jak uruchamiać i zapisywać kod",
+    "text": "Jak uruchamiać i zapisywać kod\n\nZapisuj pracę w pliku labNN_numer_albumu.sql, rozdzielając zadania komentarzami, np. -- Task 03. Nie nadpisuj skryptu startowego.\nZaznaczaj cały blok od DO $$ do końcowego $$; i używaj przycisku wykonania w Query Tool. Samo zaznaczenie wnętrza bloku nie wystarczy.\nKomunikaty RAISE NOTICE odczytuj w Messages. Wyniki zwykłego SELECT oraz wywołań funkcji przez SELECT znajdziesz w Data Output.\nW ustawieniach Query Tool pozostaw Auto commit włączone. Wyjątkiem są wyraźnie oznaczone testy BEGIN; ... ROLLBACK;, które wykonujesz w całości.\nRozwijane kontrole pokazują oczekiwany rezultat wersji początkowej. Po zmianie parametrów samodzielnie przewiduj nowy wynik. Komunikaty systemowe zależą od wersji i języka serwera; sprawdzaj sens i SQLSTATE, nie tylko dokładny tekst błędu.\n\nPo celowym błędzie wykonuj następny przykład osobno. Jeśli sesja zgłasza current transaction is aborted, wykonaj ROLLBACK;, a następnie ponów właściwe zadanie. Nie używaj tej instrukcji w środku niedokończonego przykładu.\nPobierz plik z przykładami na start — zawiera tylko przykłady prowadzone, nie komplet rozwiązań. Uruchamiaj wybrany przykład, nie cały plik jednocześnie. Własne rozwiązania zapisuj w osobnym pliku.",
+    "crumbs": [
+      "Laboratoria",
+      "Laboratorium 7 — PL/pgSQL: funkcje i obsługa wyjątków"
+    ]
+  },
+  {
+    "objectID": "laboratorium7.html#zadania",
+    "href": "laboratorium7.html#zadania",
+    "title": "Laboratorium 7 — PL/pgSQL: funkcje i obsługa wyjątków",
+    "section": "Zadania",
+    "text": "Zadania\n\nOd jednorazowego bloku do funkcji\nCREATE OR REPLACE FUNCTION zapisuje definicję w bazie. LANGUAGE plpgsql określa język ciała, RETURNS typ wyniku, a RETURN przekazuje wartość i kończy bieżące wywołanie. Parametry mają prefiks p_, zmienne lokalne v_. Definicję wykonaj jako całość, a potem zaznacz i wykonaj wywołanie przez SELECT.\nNOTICE nie zastępuje RETURN. Komunikat zobaczysz w Messages, a wartość zwróconą przez funkcję wywołaną w SELECT — w Data Output. W pgAdmin możesz odszukać funkcje w Schemas → proc_lab → Functions po odświeżeniu drzewa. Jeśli zmieniasz logikę, zachowaj tę samą nazwę, argumenty i typ wyniku w ćwiczeniu.\n\n\nZadanie 1. Utwórz pierwszą funkcję\nUtwórz funkcję proc_lab.add_one(p_value integer), zwracającą integer. Wykonaj całą definicję, a potem osobno SELECT z wywołaniem. Odróżnij zapis definicji od wykonania funkcji.\nPrzykład na start:\nCREATE OR REPLACE FUNCTION proc_lab.add_one(p_value integer)\nRETURNS integer\nLANGUAGE plpgsql\nAS $$\nBEGIN\n    RETURN p_value + 1;\nEND;\n$$;\nSELECT proc_lab.add_one(4) AS result;\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nData Output — wartości z SELECT, w kolejności wywołań:\n5\nW wierszu wielokolumnowym znak | rozdziela kolumny.\nDodatkowa kontrola:\n\nSELECT proc_lab.add_one(-1); → 0.\n\n\n\n\nZadanie 2. Wywołaj funkcję dla wielu wierszy\nUżyj add_one w SELECT nad products. Pokaż product_id i wynik funkcji zastosowanej do stock. Wskaż, dlaczego oryginalny stock się nie zmienił.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nData Output — wartości z SELECT, w kolejności wywołań:\n1|6\n2|11\n3|21\n4|1\n5|9\nW wierszu wielokolumnowym znak | rozdziela kolumny.\n\n\n\nZadanie 3. Przekaż dwa parametry\nUtwórz line_total(p_price numeric, p_quantity integer) RETURNS numeric, obliczającą iloczyn. Wywołaj dla 100.00 oraz 3. Na razie przyjmujemy poprawne argumenty; walidację dodamy dalej.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nData Output — wartości z SELECT, w kolejności wywołań:\n300.00\nW wierszu wielokolumnowym znak | rozdziela kolumny.\n\n\n\nZadanie 4. Użyj zmiennej i RETURN\nUtwórz gross_price(p_net numeric, p_rate numeric) RETURNS numeric. Oblicz brutto w zmiennej v_gross i zwróć ROUND(v_gross, 2). Wywołaj dla 100 i 0.23.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nData Output — wartości z SELECT, w kolejności wywołań:\n123.00\nW wierszu wielokolumnowym znak | rozdziela kolumny.\n\n\n\nZadanie 5. Zwróć wynik zależny od warunku\nUruchom funkcję stock_label, a następnie dopisz obsługę NULL jako unknown oraz stanu ujemnego jako invalid. Do kontroli użyj pełnej wersji z tymi przypadkami i wywołań 0 oraz 3.\nPrzykład na start:\nCREATE OR REPLACE FUNCTION proc_lab.stock_label(p_stock integer)\nRETURNS text\nLANGUAGE plpgsql\nAS $$\nBEGIN\n    IF p_stock = 0 THEN RETURN 'empty'; END IF;\n    IF p_stock &lt;= 5 THEN RETURN 'low'; END IF;\n    RETURN 'sufficient';\nEND;\n$$;\nSELECT proc_lab.stock_label(0), proc_lab.stock_label(3);\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nData Output — wartości z SELECT, w kolejności wywołań:\nempty|low\nW wierszu wielokolumnowym znak | rozdziela kolumny.\nDodatkowa kontrola:\n\nSELECT proc_lab.stock_label(NULL), proc_lab.stock_label(-1), proc_lab.stock_label(10); → unknown|invalid|sufficient.\n\n\n\n\nZadanie 6. Sprawdź wcześniejszy RETURN\nWywołaj stock_label dla 0, 5 i 6. Wskaż, w którym miejscu każde wywołanie kończy działanie. Dla jednej ścieżki funkcja nie przechodzi przez wszystkie RETURN.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nData Output — wartości z SELECT, w kolejności wywołań:\nempty|low|sufficient\nW wierszu wielokolumnowym znak | rozdziela kolumny.\n\n\n\nWalidacja i wyjątek\nRAISE EXCEPTION sygnalizuje błąd, nie zwykły komunikat. Domyślnie przerywa bieżącą instrukcję, a bez obsługi w jawnej transakcji pozostawia ją do wycofania. W zadaniu 7 używamy kodu 22023, czyli invalid_parameter_value. Błędne wywołania wykonuj oddzielnie od definicji funkcji i poprawnych testów.\n\n\nZadanie 7. Odrzuć niepoprawne argumenty\nZastąp line_total wersją sprawdzającą NULL, ujemną cenę i ilość mniejszą lub równą zero. Użyj RAISE EXCEPTION z ERRCODE = 22023. Poprawne wywołanie nadal ma działać. Każde błędne wywołanie wykonuj osobno.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nData Output — wartości z SELECT, w kolejności wywołań:\n300.00\nW wierszu wielokolumnowym znak | rozdziela kolumny.\nPróby błędnych argumentów — uruchamiaj osobno:\n\nSELECT proc_lab.line_total(100, 0); → SQLSTATE 22023.\nSELECT proc_lab.line_total(-1, 2); → SQLSTATE 22023.\nSELECT proc_lab.line_total(NULL, 2); → SQLSTATE 22023.\n\n\n\n\nSTRICT oraz znaczenie polityki błędu\nSELECT ... INTO STRICT wymaga dokładnie jednego wiersza:\n\n\n\nWynik SELECT\nZachowanie\n\n\n\n\n0 wierszy\nno_data_found, SQLSTATE P0002\n\n\n1 wiersz\nPrzypisanie wartości\n\n\nWięcej niż 1 wiersz\ntoo_many_rows, SQLSTATE P0003\n\n\n\nDokładnie jeden wiersz może zawierać NULL — samo STRICT tego nie zabrania. Brak produktu nie musi znaczyć „cena zero”. Porównamy dwie jawne polityki: przekazanie błędu dalej oraz zwrócenie NULL tylko dla no_data_found.\n\n\nZadanie 8. Odczytaj dokładnie jeden rekord\nUruchom funkcję product_price z INTO STRICT. Wykonaj poprawne wywołanie dla id 2. Potem osobno dla id 999: oczekuj błędu no_data_found. Nie dopisuj LIMIT 1 jako sposobu ukrywania błędów.\nPrzykład na start:\nCREATE OR REPLACE FUNCTION proc_lab.product_price(p_id integer)\nRETURNS numeric\nLANGUAGE plpgsql\nAS $$\nDECLARE\n    v_price proc_lab.products.price%TYPE;\nBEGIN\n    SELECT p.price INTO STRICT v_price\n    FROM proc_lab.products AS p WHERE p.product_id = p_id;\n    RETURN v_price;\nEND;\n$$;\nSELECT proc_lab.product_price(2);\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nData Output — wartości z SELECT, w kolejności wywołań:\n800.00\nW wierszu wielokolumnowym znak | rozdziela kolumny.\nPróby błędnych argumentów — uruchamiaj osobno:\n\nSELECT proc_lab.product_price(999); → SQLSTATE P0002.\n\n\n\n\nZadanie 9. Sprawdź wielowierszowy wynik STRICT\nW osobnym DO odczytaj cenę produktów kategorii accessories przez INTO STRICT. Zestaw ma dwa takie produkty, więc wykonanie powinno skończyć się błędem too_many_rows. To celowa próba diagnostyczna, nie poprawny raport.\nWskazówka: Zwykłe INTO przy wielu wierszach wybiera pierwszy z nich; bez ORDER BY nie ma określonej kolejności. STRICT wymaga dokładnie jednego rekordu.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nCelowy błąd too_many_rows, SQLSTATE P0003.\n\n\n\nZadanie 10. Przechwyć konkretny wyjątek\nUtwórz osobną funkcję product_price_or_null. Użyj INTO STRICT, a w EXCEPTION WHEN no_data_found zwróć NULL. Nie przechwytuj wszystkich błędów. Wywołaj dla 2 i 999.\nPrzykład na start:\nCREATE OR REPLACE FUNCTION proc_lab.product_price_or_null(p_id integer)\nRETURNS numeric\nLANGUAGE plpgsql\nAS $$\nDECLARE\n    v_price proc_lab.products.price%TYPE;\nBEGIN\n    SELECT p.price INTO STRICT v_price\n    FROM proc_lab.products AS p WHERE p.product_id = p_id;\n    RETURN v_price;\nEXCEPTION\n    WHEN no_data_found THEN\n        RETURN NULL;\nEND;\n$$;\nSELECT proc_lab.product_price_or_null(2), proc_lab.product_price_or_null(999);\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nData Output — wartości z SELECT, w kolejności wywołań:\n800.00|NULL\nW wierszu wielokolumnowym znak | rozdziela kolumny.\n\n\n\nObsługa wyjątku w podbloku\nSekcja EXCEPTION WHEN nazwa_błędu THEN ... obsługuje wskazany rodzaj błędu. Nie stosuj WHEN OTHERS THEN NULL, bo ukrywałoby również nieoczekiwane problemy. PERFORM funkcja(...) wykonuje wywołanie, gdy nie potrzebujesz jego wyniku. Zwykły SELECT zwracający wiersze wymaga w PL/pgSQL miejsca na wynik: INTO, pętli albo zastąpienia go przez PERFORM, jeśli wynik chcesz świadomie pominąć.\n\n\nZadanie 11. Przetestuj wyjątek bez przerywania całego skryptu\nW DO z podblokiem przechwyć invalid_parameter_value z line_total(100, 0). Wypisz Quantity rejected. Po END podbloku wypisz Script continues. Nie zmieniaj definicji line_total.\nWskazówka: PERFORM wykonuje wywołanie bez zachowywania wyniku. Nie używaj zwykłego SELECT bez INTO w bloku PL/pgSQL.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nQuantity rejected\nScript continues\n\n\n\nPierwsza funkcja zmieniająca dane — próba kontrolowana\nNajpierw SQL: UPDATE tabela SET stock = stock - ilość WHERE ... zmienia pasujące rekordy. RETURNING stock zwraca ich nowe wartości; w PL/pgSQL INTO v_remaining przechwytuje wynik. Warunek dostępności jest częścią samego UPDATE. Jeżeli nie pasuje żaden rekord, FOUND jest FALSE.\nFunkcja z przykładu celowo łączy brak produktu i brak zapasu w jeden komunikat. Nie jest to kompletna obsługa sprzedaży. Pracuje tylko na własnej tabeli ćwiczebnej.\n\nUtwórz funkcję, wykonując samą definicję.\nNastępnie wykonaj razem test od SQL-owego BEGIN; przez wywołania do ROLLBACK;.\nOdczyt po ROLLBACK wykonaj, aby potwierdzić powrót do stanu początkowego.\nNie zamieniaj ROLLBACK na COMMIT w tym ćwiczeniu.\n\nJeśli przypadkiem zapisałeś zmianę, zakończ otwartą transakcję i użyj 99_restore_stock.sql. Skrypt przywraca tylko stany pięciu znanych produktów; nie usuwa tabel ani funkcji.\n\n\nZadanie 12. Zmień dane przez funkcję\nPrzeczytaj funkcję take_stock. Wskaż walidację, UPDATE z warunkiem dostępności, RETURNING INTO, test FOUND i RETURN. Wykonaj definicję, a wywołanie dla produktu 1 i ilości 2 uruchom razem z BEGIN i ROLLBACK jak w przykładzie. Definicji funkcji nie obejmuj tym ROLLBACK.\nPrzykład na start:\nCREATE OR REPLACE FUNCTION proc_lab.take_stock(p_id integer, p_quantity integer)\nRETURNS integer\nLANGUAGE plpgsql\nAS $$\nDECLARE\n    v_remaining integer;\nBEGIN\n    IF p_id IS NULL OR p_quantity IS NULL OR p_quantity &lt;= 0 THEN\n        RAISE EXCEPTION 'Invalid product or quantity' USING ERRCODE = '22023';\n    END IF;\n    UPDATE proc_lab.products AS p\n    SET stock = p.stock - p_quantity\n    WHERE p.product_id = p_id AND p.stock &gt;= p_quantity\n    RETURNING p.stock INTO v_remaining;\n    IF NOT FOUND THEN\n        RAISE EXCEPTION 'Product missing or insufficient stock' USING ERRCODE = 'P0001';\n    END IF;\n    RETURN v_remaining;\nEND;\n$$;\nBEGIN;\nSELECT proc_lab.take_stock(1, 2) AS remaining;\nSELECT stock FROM proc_lab.products WHERE product_id = 1;\nROLLBACK;\nSELECT stock FROM proc_lab.products WHERE product_id = 1;\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nData Output — wartości z SELECT, w kolejności wywołań:\n3\n3\n5\nW wierszu wielokolumnowym znak | rozdziela kolumny.\nPróby błędnych argumentów — uruchamiaj osobno:\n\nSELECT proc_lab.take_stock(1, 99); → SQLSTATE P0001.\nSELECT proc_lab.take_stock(999, 1); → SQLSTATE P0001.\nSELECT proc_lab.take_stock(1, 0); → SQLSTATE 22023.\nSELECT proc_lab.take_stock(1, NULL); → SQLSTATE 22023.\n\n\n\n\nZadanie 13. Sprawdź brak częściowej zmiany\nWykonaj take_stock(1, 99) wewnątrz podbloku z obsługą raise_exception. Po przechwyceniu wypisz Rejected i odczytaj stock. Stan ma pozostać 5. Sprawdź też liczbę rekordów: nadal 5.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nRejected\nData Output — wartości z SELECT, w kolejności wywołań:\n5\n5\nW wierszu wielokolumnowym znak | rozdziela kolumny.\n\n\n\nCo wycofuje obsługa błędu?\nGdy błąd zostaje przechwycony przez EXCEPTION, zmiany danych wykonane wewnątrz chronionego podbloku są wycofywane. Nie oznacza to automatycznego wycofania całej sesji ani wszystkich wcześniejszych operacji. W zadaniu 14 sprawdzimy to celowo: udana zmiana stanu zostanie cofnięta po późniejszym błędzie w tym samym podbloku.\n\n\nZadanie 14. Sprawdź wycofanie udanej zmiany w podbloku\nW podbloku najpierw wykonaj take_stock(1, 1), a potem celowo zgłoś RAISE EXCEPTION. Przechwyć raise_exception w tym samym podbloku. Po obsłudze odczytaj stan produktu. Wyjaśnij, dlaczego cofnięta została również wcześniejsza udana zmiana.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nSubblock rolled back\nData Output — wartości z SELECT, w kolejności wywołań:\n5\nW wierszu wielokolumnowym znak | rozdziela kolumny.\n\n\n\nZadanie 15. Napisz funkcję wartości zapasu\nSamodzielnie utwórz stock_value(p_id integer) RETURNS numeric. Odczytaj cenę i stan przez INTO STRICT, zwróć ich iloczyn. Nie przechwytuj no_data_found: brak produktu ma być błędem, a nie zerową wartością zapasu. Sprawdź produkt 1 i produkt 4.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nData Output — wartości z SELECT, w kolejności wywołań:\n15000.00|0.00\nW wierszu wielokolumnowym znak | rozdziela kolumny.\nPróby błędnych argumentów — uruchamiaj osobno:\n\nSELECT proc_lab.stock_value(999); → SQLSTATE P0002.\n\n\n\n\nZadanie 16. Dodaj parametr domyślny — dodatkowe\nDodatkowo: utwórz discounted_price(p_price numeric, p_discount numeric DEFAULT 0.10). Zwróć cenę po rabacie zaokrągloną do dwóch miejsc. Odrzuć NULL, ujemną cenę i rabat spoza [0,1]. Sprawdź wywołanie z jednym argumentem oraz rabatem 0.20.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nData Output — wartości z SELECT, w kolejności wywołań:\n90.00|80.00\nW wierszu wielokolumnowym znak | rozdziela kolumny.\nPróby błędnych argumentów — uruchamiaj osobno:\n\nSELECT proc_lab.discounted_price(100, 1.1); → SQLSTATE 22023.\n\n\n\n\nZadanie 17. Odróżnij wynik od NOTICE — dodatkowe\nDodatkowo: utwórz announced_double(p_value integer), wypisującą Input: wartość i zwracającą podwojoną liczbę. Wskaż, co trafia do Messages, a co do Data Output.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nMessages — komunikaty programu:\nInput: 4\nData Output — wartości z SELECT, w kolejności wywołań:\n8\nW wierszu wielokolumnowym znak | rozdziela kolumny.\n\n\n\nZadanie 18. Złóż funkcje w raporcie — dodatkowe\nDodatkowo: dla wszystkich produktów pokaż identyfikator, etykietę stock_label(stock) i stock_value(product_id). Posortuj po identyfikatorze. Raport nie powinien zmieniać stanów.\n\n\nWynik kontrolny — rozwiń po samodzielnej próbie\n\nData Output — wartości z SELECT, w kolejności wywołań:\n1|low|15000.00\n2|sufficient|8000.00\n3|sufficient|2000.00\n4|empty|0.00\n5|sufficient|1600.00\nW wierszu wielokolumnowym znak | rozdziela kolumny.",
+    "crumbs": [
+      "Laboratoria",
+      "Laboratorium 7 — PL/pgSQL: funkcje i obsługa wyjątków"
+    ]
+  },
+  {
+    "objectID": "laboratorium7.html#co-pokazać-prowadzącemu",
+    "href": "laboratorium7.html#co-pokazać-prowadzącemu",
+    "title": "Laboratorium 7 — PL/pgSQL: funkcje i obsługa wyjątków",
+    "section": "Co pokazać prowadzącemu",
+    "text": "Co pokazać prowadzącemu\nZachowaj pełny plik z ponumerowanymi zadaniami. Przy omówieniu:\n\nOddziel utworzenie funkcji od jej wywołania.\nPokaż poprawny wynik i kontrolowany błąd walidacji.\nWyjaśnij różnicę między INTO i INTO STRICT oraz politykę obsługi braku produktu.\nPokaż przywrócenie stock po testach, następnie samodzielną funkcję z zadania 15.\n\nNa końcu uruchom kontrolę danych. Oczekujemy pierwotnych 43 sztuk i wartości 26600.00 PLN. Funkcje utworzone w swoim schemacie pozostaw do następnych zajęć. Procedury, wyzwalacze i projekt ERD są tematami dalszych bloków.",
+    "crumbs": [
+      "Laboratoria",
+      "Laboratorium 7 — PL/pgSQL: funkcje i obsługa wyjątków"
+    ]
+  },
+  {
+    "objectID": "laboratorium7.html#gdy-coś-nie-działa",
+    "href": "laboratorium7.html#gdy-coś-nie-działa",
+    "title": "Laboratorium 7 — PL/pgSQL: funkcje i obsługa wyjątków",
+    "section": "Gdy coś nie działa",
+    "text": "Gdy coś nie działa\n\n\n\n\n\n\n\nObjaw\nCo sprawdzić\n\n\n\n\nNie widzę wartości po DO\nRAISE NOTICE odczytaj w Messages; DO nie tworzy tabeli wynikowej.\n\n\nBłąd przy DECLARE lub zmiennej\nWykonaj cały blok, nie samo wnętrze.\n\n\nBłąd tuż po BEGIN\nW PL/pgSQL po BEGIN nie ma średnika; po END jest średnik.\n\n\nBrak schematu proc_lab\nSprawdź bazę połączenia i przygotowanie danych z labu 5.\n\n\nTransakcja jest przerwana\nWykonaj osobno ROLLBACK; po celowym błędzie w jawnej transakcji.\n\n\nKomunikaty mają inne brzmienie\nPorównaj znaczenie oraz kod SQLSTATE; lokalizacja serwera może zmieniać tekst.",
+    "crumbs": [
+      "Laboratoria",
+      "Laboratorium 7 — PL/pgSQL: funkcje i obsługa wyjątków"
+    ]
+  },
+  {
+    "objectID": "laboratorium7.html#dokumentacja",
+    "href": "laboratorium7.html#dokumentacja",
+    "title": "Laboratorium 7 — PL/pgSQL: funkcje i obsługa wyjątków",
+    "section": "Dokumentacja",
+    "text": "Dokumentacja\nRETURN i obsługa wyjątków oraz RAISE.",
+    "crumbs": [
+      "Laboratoria",
+      "Laboratorium 7 — PL/pgSQL: funkcje i obsługa wyjątków"
+    ]
+  },
+  {
+    "objectID": "laboratorium7.html#potwierdzenie-zaliczenia",
+    "href": "laboratorium7.html#potwierdzenie-zaliczenia",
+    "title": "Laboratorium 7 — PL/pgSQL: funkcje i obsługa wyjątków",
+    "section": "Potwierdzenie zaliczenia",
+    "text": "Potwierdzenie zaliczenia\nPokaż prowadzącemu swój plik .sql i wyjaśnij wskazane wyniki. Dopiero po ustnym zaliczeniu całego laboratorium 7 zapisz potwierdzenie. Nie zgłaszamy oddzielnych zadań do sprawdzenia. Wybierz swoją dotychczasową grupę; datę i czas zapisze serwer. Ponowna próba dla tego samego e-maila i laboratorium nie tworzy drugiego wpisu.\n\n\nE-mail WAT: \nGrupa: Wybierz grupęGrupa 1Grupa 2Grupa 3\n Prowadzący ustnie zaliczył mi całe laboratorium 7.\nProwadzący zaliczył laboratorium 7 — zapisz potwierdzenie",
+    "crumbs": [
+      "Laboratoria",
+      "Laboratorium 7 — PL/pgSQL: funkcje i obsługa wyjątków"
+    ]
   }
 ]

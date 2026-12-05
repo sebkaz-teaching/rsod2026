@@ -89,7 +89,7 @@ return false;
                 self.assertEqual(request(summary + '&date=2026-02-30', teacher=True)[0], 422)
                 self.assertEqual(request(summary, rsod, teacher=True)[0], 405)
                 # A student can confirm each lab once without affecting earlier labs.
-                for lab in ('lab02', 'lab03', 'lab04'):
+                for lab in ('lab02', 'lab03', 'lab04', 'lab05', 'lab06', 'lab07'):
                     self.assertEqual(request('lab-progress.php', {**rsod, 'lab': lab})[0], 200)
                     self.assertEqual(request('lab-progress.php', {**rsod, 'lab': lab})[0], 200)
                     code, filtered = request(summary + '&lab=' + lab, teacher=True)
@@ -97,12 +97,12 @@ return false;
                     self.assertIn('rsod@student.wat.edu.pl', filtered)
                     self.assertIn('1 potwierdzeń', filtered)
                 with sqlite3.connect(root / 'test.db') as db:
-                    self.assertEqual(db.execute('SELECT COUNT(*) FROM lab_confirmations').fetchone()[0], 4)
+                    self.assertEqual(db.execute('SELECT COUNT(*) FROM lab_confirmations').fetchone()[0], 7)
                     self.assertEqual(db.execute("SELECT * FROM lab_confirmations WHERE lab = 'lab01'").fetchone(), original)
                     self.assertEqual(db.execute('SELECT COUNT(*) FROM lab_tasks').fetchone()[0], 0)
-                for lab in ('lab00', 'lab05', '', ['lab02']):
+                for lab in ('lab00', 'lab08', '', ['lab02']):
                     self.assertEqual(request('lab-progress.php', {**rsod, 'lab': lab})[0], 422)
-                self.assertEqual(request(summary + '&lab=lab05', teacher=True)[0], 422)
+                self.assertEqual(request(summary + '&lab=lab08', teacher=True)[0], 422)
                 # Existing deployments with no RSOD keys receive the recap key.
                 answers = dict(zip((f'q{i}' for i in range(1, 9)), 'BCADBACD'))
                 quiz = {'course': 'rsod2026', 'lecture': 'lab02-start',
@@ -114,6 +114,15 @@ return false;
                 empty = json.loads(request('submit.php', {**quiz, 'answers': {}})[1])
                 self.assertEqual(empty['score'], 0)
                 self.assertIn('lab02-start', request('results.php?course=rsod2026', teacher=True)[1])
+                # The SQL recap has its own key and does not replace lab 2 results.
+                sql_quiz = {**quiz, 'lecture': 'lab05-start',
+                            'answers': dict(zip((f'q{i}' for i in range(1, 9)), 'CADBBCAD'))}
+                code, receipt = request('submit.php', sql_quiz)
+                self.assertEqual(code, 200, receipt)
+                self.assertEqual(json.loads(receipt)['score'], 8)
+                self.assertEqual(json.loads(receipt)['maxScore'], 8)
+                self.assertEqual(json.loads(request('submit.php', {**sql_quiz, 'answers': {}})[1])['score'], 0)
+                self.assertIn('lab05-start', request('results.php?course=rsod2026', teacher=True)[1])
                 token = 'a' * 64
                 student = {'token': token, 'action': 'start', 'email': 'Student@WAT.EDU.PL'}
                 code, text = request('lab-progress.php', student)
@@ -172,7 +181,8 @@ return false;
                 # A site-local answer key remains authoritative.
                 (root / 'config.local.php').write_text(
                     "<?php return ['answer_keys'=>['rsod2026'=>['lab02-start'=>"
-                    "['q1'=>['correct'=>'D','points'=>3]]]]];"
+                    "['q1'=>['correct'=>'D','points'=>3]],'lab05-start'=>"
+                    "['q1'=>['correct'=>'A','points'=>2]]]]];"
                 )
                 configured = subprocess.check_output(
                     ['php', '-r', "require $argv[1]; echo json_encode(rsod_config());", str(root / 'db.php')],
@@ -180,6 +190,8 @@ return false;
                 )
                 self.assertEqual(json.loads(configured)['answer_keys']['rsod2026']['lab02-start'],
                                  {'q1': {'correct': 'D', 'points': 3}})
+                self.assertEqual(json.loads(configured)['answer_keys']['rsod2026']['lab05-start'],
+                                 {'q1': {'correct': 'A', 'points': 2}})
             finally:
                 server.terminate()
                 server.wait(timeout=5)

@@ -1,0 +1,633 @@
+---
+title: "Laboratorium 7 — PL/pgSQL: funkcje i obsługa wyjątków"
+lang: pl
+---
+
+Pracujemy w **PL/pgSQL, czyli języku proceduralnym PostgreSQL**. Nazwa PL/SQL
+dotyczy Oracle; nie zmieniamy silnika ani programu pgAdmin.
+
+## Plan — 90 minut
+
+| Czas | Praca |
+|---|---|
+| 0–20 min | Zadania 1–6: definicja, parametry i RETURN |
+| 20–35 min | Zadanie 7: walidacja argumentów |
+| 35–55 min | Zadania 8–11: INTO STRICT i wyjątki |
+| 55–75 min | Zadania 12–14: prowadzony eksperyment ze zmianą i wycofaniem danych |
+| 75–85 min | Zadanie 15: samodzielna funkcja |
+| 85–90 min | Omówienie i potwierdzenie |
+
+Zadania **1–15 to ścieżka podstawowa**, a **16–18 to rozszerzenia**.
+Wykonuj zadania po kolei; funkcje z laboratorium 7 są używane dalej w tym bloku.
+
+## Przygotowanie
+
+Otwórz Query Tool we własnej bazie, ze schematem `proc_lab` z laboratorium 5.
+Nie uruchamiaj ponownie skryptu tworzącego schemat. Jeśli dopiero zaczynasz,
+wykonaj [przygotowanie z laboratorium 5](laboratorium5.qmd#przygotowanie-windows-i-pgadmin).
+[01_check.sql](assets/sql/rsod-lab567/01_check.sql) powinien pokazać
+**5 produktów, 43 sztuki i wartość zapasu 26600.00 PLN**.
+
+## Jak uruchamiać i zapisywać kod
+
+- Zapisuj pracę w pliku `labNN_numer_albumu.sql`, rozdzielając zadania komentarzami,
+  np. `-- Task 03`. Nie nadpisuj skryptu startowego.
+- Zaznaczaj **cały blok** od `DO $$` do końcowego `$$;` i używaj przycisku
+  wykonania w Query Tool. Samo zaznaczenie wnętrza bloku nie wystarczy.
+- Komunikaty `RAISE NOTICE` odczytuj w **Messages**. Wyniki zwykłego `SELECT`
+  oraz wywołań funkcji przez `SELECT` znajdziesz w **Data Output**.
+- W ustawieniach Query Tool pozostaw **Auto commit** włączone. Wyjątkiem są
+  wyraźnie oznaczone testy `BEGIN; ... ROLLBACK;`, które wykonujesz w całości.
+- Rozwijane kontrole pokazują oczekiwany rezultat wersji początkowej. Po zmianie
+  parametrów samodzielnie przewiduj nowy wynik. Komunikaty systemowe zależą od
+  wersji i języka serwera; sprawdzaj sens i SQLSTATE, nie tylko dokładny tekst błędu.
+
+Po celowym błędzie wykonuj następny przykład osobno. Jeśli sesja zgłasza
+`current transaction is aborted`, wykonaj `ROLLBACK;`, a następnie ponów
+właściwe zadanie. Nie używaj tej instrukcji w środku niedokończonego przykładu.
+
+Pobierz [plik z przykładami na start](assets/sql/rsod-lab567/07_start.sql) — zawiera
+tylko przykłady prowadzone, nie komplet rozwiązań. Uruchamiaj wybrany przykład,
+nie cały plik jednocześnie. Własne rozwiązania zapisuj w osobnym pliku.
+
+## Zadania
+
+### Od jednorazowego bloku do funkcji
+
+`CREATE OR REPLACE FUNCTION` zapisuje definicję w bazie. `LANGUAGE plpgsql`
+określa język ciała, `RETURNS` typ wyniku, a `RETURN` przekazuje wartość
+i kończy bieżące wywołanie. Parametry mają prefiks `p_`, zmienne lokalne `v_`.
+Definicję wykonaj jako całość, a potem zaznacz i wykonaj wywołanie przez SELECT.
+
+**NOTICE nie zastępuje RETURN.** Komunikat zobaczysz w Messages, a wartość
+zwróconą przez funkcję wywołaną w SELECT — w Data Output. W pgAdmin możesz
+odszukać funkcje w **Schemas → proc_lab → Functions** po odświeżeniu drzewa.
+Jeśli zmieniasz logikę, zachowaj tę samą nazwę, argumenty i typ wyniku w ćwiczeniu.
+
+### Zadanie 1. Utwórz pierwszą funkcję
+
+Utwórz funkcję proc_lab.add_one(p_value integer), zwracającą integer. Wykonaj całą definicję, a potem osobno SELECT z wywołaniem. Odróżnij zapis definicji od wykonania funkcji.
+
+**Przykład na start:**
+
+```sql
+CREATE OR REPLACE FUNCTION proc_lab.add_one(p_value integer)
+RETURNS integer
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RETURN p_value + 1;
+END;
+$$;
+SELECT proc_lab.add_one(4) AS result;
+```
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Data Output — wartości z SELECT, w kolejności wywołań:**
+
+```text
+5
+```
+
+W wierszu wielokolumnowym znak `|` rozdziela kolumny.
+
+**Dodatkowa kontrola:**
+
+- `SELECT proc_lab.add_one(-1);` → `0`.
+
+</details>
+
+### Zadanie 2. Wywołaj funkcję dla wielu wierszy
+
+Użyj add_one w SELECT nad products. Pokaż product_id i wynik funkcji zastosowanej do stock. Wskaż, dlaczego oryginalny stock się nie zmienił.
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Data Output — wartości z SELECT, w kolejności wywołań:**
+
+```text
+1|6
+2|11
+3|21
+4|1
+5|9
+```
+
+W wierszu wielokolumnowym znak `|` rozdziela kolumny.
+
+</details>
+
+### Zadanie 3. Przekaż dwa parametry
+
+Utwórz line_total(p_price numeric, p_quantity integer) RETURNS numeric, obliczającą iloczyn. Wywołaj dla 100.00 oraz 3. Na razie przyjmujemy poprawne argumenty; walidację dodamy dalej.
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Data Output — wartości z SELECT, w kolejności wywołań:**
+
+```text
+300.00
+```
+
+W wierszu wielokolumnowym znak `|` rozdziela kolumny.
+
+</details>
+
+### Zadanie 4. Użyj zmiennej i RETURN
+
+Utwórz gross_price(p_net numeric, p_rate numeric) RETURNS numeric. Oblicz brutto w zmiennej v_gross i zwróć ROUND(v_gross, 2). Wywołaj dla 100 i 0.23.
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Data Output — wartości z SELECT, w kolejności wywołań:**
+
+```text
+123.00
+```
+
+W wierszu wielokolumnowym znak `|` rozdziela kolumny.
+
+</details>
+
+### Zadanie 5. Zwróć wynik zależny od warunku
+
+Uruchom funkcję stock_label, a następnie dopisz obsługę NULL jako unknown oraz stanu ujemnego jako invalid. Do kontroli użyj pełnej wersji z tymi przypadkami i wywołań 0 oraz 3.
+
+**Przykład na start:**
+
+```sql
+CREATE OR REPLACE FUNCTION proc_lab.stock_label(p_stock integer)
+RETURNS text
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF p_stock = 0 THEN RETURN 'empty'; END IF;
+    IF p_stock <= 5 THEN RETURN 'low'; END IF;
+    RETURN 'sufficient';
+END;
+$$;
+SELECT proc_lab.stock_label(0), proc_lab.stock_label(3);
+```
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Data Output — wartości z SELECT, w kolejności wywołań:**
+
+```text
+empty|low
+```
+
+W wierszu wielokolumnowym znak `|` rozdziela kolumny.
+
+**Dodatkowa kontrola:**
+
+- `SELECT proc_lab.stock_label(NULL), proc_lab.stock_label(-1), proc_lab.stock_label(10);` → `unknown|invalid|sufficient`.
+
+</details>
+
+### Zadanie 6. Sprawdź wcześniejszy RETURN
+
+Wywołaj stock_label dla 0, 5 i 6. Wskaż, w którym miejscu każde wywołanie kończy działanie. Dla jednej ścieżki funkcja nie przechodzi przez wszystkie RETURN.
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Data Output — wartości z SELECT, w kolejności wywołań:**
+
+```text
+empty|low|sufficient
+```
+
+W wierszu wielokolumnowym znak `|` rozdziela kolumny.
+
+</details>
+
+### Walidacja i wyjątek
+
+`RAISE EXCEPTION` sygnalizuje błąd, nie zwykły komunikat. Domyślnie przerywa
+bieżącą instrukcję, a bez obsługi w jawnej transakcji pozostawia ją do wycofania.
+W zadaniu 7 używamy kodu `22023`, czyli `invalid_parameter_value`.
+Błędne wywołania wykonuj oddzielnie od definicji funkcji i poprawnych testów.
+
+### Zadanie 7. Odrzuć niepoprawne argumenty
+
+Zastąp line_total wersją sprawdzającą NULL, ujemną cenę i ilość mniejszą lub równą zero. Użyj RAISE EXCEPTION z ERRCODE = 22023. Poprawne wywołanie nadal ma działać. Każde błędne wywołanie wykonuj osobno.
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Data Output — wartości z SELECT, w kolejności wywołań:**
+
+```text
+300.00
+```
+
+W wierszu wielokolumnowym znak `|` rozdziela kolumny.
+
+**Próby błędnych argumentów — uruchamiaj osobno:**
+
+- `SELECT proc_lab.line_total(100, 0);` → SQLSTATE `22023`.
+- `SELECT proc_lab.line_total(-1, 2);` → SQLSTATE `22023`.
+- `SELECT proc_lab.line_total(NULL, 2);` → SQLSTATE `22023`.
+
+</details>
+
+### STRICT oraz znaczenie polityki błędu
+
+`SELECT ... INTO STRICT` wymaga dokładnie jednego wiersza:
+
+| Wynik SELECT | Zachowanie |
+|---|---|
+| 0 wierszy | `no_data_found`, SQLSTATE `P0002` |
+| 1 wiersz | Przypisanie wartości |
+| Więcej niż 1 wiersz | `too_many_rows`, SQLSTATE `P0003` |
+
+Dokładnie jeden wiersz może zawierać NULL — samo STRICT tego nie zabrania.
+Brak produktu nie musi znaczyć „cena zero”. Porównamy dwie jawne polityki:
+przekazanie błędu dalej oraz zwrócenie NULL tylko dla `no_data_found`.
+
+### Zadanie 8. Odczytaj dokładnie jeden rekord
+
+Uruchom funkcję product_price z INTO STRICT. Wykonaj poprawne wywołanie dla id 2. Potem osobno dla id 999: oczekuj błędu no_data_found. Nie dopisuj LIMIT 1 jako sposobu ukrywania błędów.
+
+**Przykład na start:**
+
+```sql
+CREATE OR REPLACE FUNCTION proc_lab.product_price(p_id integer)
+RETURNS numeric
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_price proc_lab.products.price%TYPE;
+BEGIN
+    SELECT p.price INTO STRICT v_price
+    FROM proc_lab.products AS p WHERE p.product_id = p_id;
+    RETURN v_price;
+END;
+$$;
+SELECT proc_lab.product_price(2);
+```
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Data Output — wartości z SELECT, w kolejności wywołań:**
+
+```text
+800.00
+```
+
+W wierszu wielokolumnowym znak `|` rozdziela kolumny.
+
+**Próby błędnych argumentów — uruchamiaj osobno:**
+
+- `SELECT proc_lab.product_price(999);` → SQLSTATE `P0002`.
+
+</details>
+
+### Zadanie 9. Sprawdź wielowierszowy wynik STRICT
+
+W osobnym DO odczytaj cenę produktów kategorii accessories przez INTO STRICT. Zestaw ma dwa takie produkty, więc wykonanie powinno skończyć się błędem too_many_rows. To celowa próba diagnostyczna, nie poprawny raport.
+
+**Wskazówka:** Zwykłe INTO przy wielu wierszach wybiera pierwszy z nich; bez ORDER BY nie ma określonej kolejności. STRICT wymaga dokładnie jednego rekordu.
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+Celowy błąd **too_many_rows**, SQLSTATE `P0003`.
+
+</details>
+
+### Zadanie 10. Przechwyć konkretny wyjątek
+
+Utwórz osobną funkcję product_price_or_null. Użyj INTO STRICT, a w EXCEPTION WHEN no_data_found zwróć NULL. Nie przechwytuj wszystkich błędów. Wywołaj dla 2 i 999.
+
+**Przykład na start:**
+
+```sql
+CREATE OR REPLACE FUNCTION proc_lab.product_price_or_null(p_id integer)
+RETURNS numeric
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_price proc_lab.products.price%TYPE;
+BEGIN
+    SELECT p.price INTO STRICT v_price
+    FROM proc_lab.products AS p WHERE p.product_id = p_id;
+    RETURN v_price;
+EXCEPTION
+    WHEN no_data_found THEN
+        RETURN NULL;
+END;
+$$;
+SELECT proc_lab.product_price_or_null(2), proc_lab.product_price_or_null(999);
+```
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Data Output — wartości z SELECT, w kolejności wywołań:**
+
+```text
+800.00|NULL
+```
+
+W wierszu wielokolumnowym znak `|` rozdziela kolumny.
+
+</details>
+
+### Obsługa wyjątku w podbloku
+
+Sekcja `EXCEPTION WHEN nazwa_błędu THEN ...` obsługuje wskazany rodzaj błędu.
+Nie stosuj `WHEN OTHERS THEN NULL`, bo ukrywałoby również nieoczekiwane problemy.
+`PERFORM funkcja(...)` wykonuje wywołanie, gdy nie potrzebujesz jego wyniku.
+Zwykły SELECT zwracający wiersze wymaga w PL/pgSQL miejsca na wynik: INTO,
+pętli albo zastąpienia go przez PERFORM, jeśli wynik chcesz świadomie pominąć.
+
+### Zadanie 11. Przetestuj wyjątek bez przerywania całego skryptu
+
+W DO z podblokiem przechwyć invalid_parameter_value z line_total(100, 0). Wypisz Quantity rejected. Po END podbloku wypisz Script continues. Nie zmieniaj definicji line_total.
+
+**Wskazówka:** PERFORM wykonuje wywołanie bez zachowywania wyniku. Nie używaj zwykłego SELECT bez INTO w bloku PL/pgSQL.
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Messages — komunikaty programu:**
+
+```text
+Quantity rejected
+Script continues
+```
+
+
+</details>
+
+### Pierwsza funkcja zmieniająca dane — próba kontrolowana
+
+Najpierw SQL: `UPDATE tabela SET stock = stock - ilość WHERE ...` zmienia
+pasujące rekordy. `RETURNING stock` zwraca ich nowe wartości; w PL/pgSQL
+`INTO v_remaining` przechwytuje wynik. Warunek dostępności jest częścią samego
+UPDATE. Jeżeli nie pasuje żaden rekord, FOUND jest FALSE.
+
+Funkcja z przykładu celowo łączy brak produktu i brak zapasu w jeden komunikat.
+Nie jest to kompletna obsługa sprzedaży. Pracuje tylko na własnej tabeli ćwiczebnej.
+
+1. Utwórz funkcję, wykonując **samą definicję**.
+2. Następnie wykonaj razem test od SQL-owego `BEGIN;` przez wywołania do `ROLLBACK;`.
+3. Odczyt po ROLLBACK wykonaj, aby potwierdzić powrót do stanu początkowego.
+4. Nie zamieniaj ROLLBACK na COMMIT w tym ćwiczeniu.
+
+Jeśli przypadkiem zapisałeś zmianę, zakończ otwartą transakcję i użyj
+[99_restore_stock.sql](assets/sql/rsod-lab567/99_restore_stock.sql).
+Skrypt przywraca tylko stany pięciu znanych produktów; nie usuwa tabel ani funkcji.
+
+### Zadanie 12. Zmień dane przez funkcję
+
+Przeczytaj funkcję take_stock. Wskaż walidację, UPDATE z warunkiem dostępności, RETURNING INTO, test FOUND i RETURN. Wykonaj definicję, a wywołanie dla produktu 1 i ilości 2 uruchom razem z BEGIN i ROLLBACK jak w przykładzie. Definicji funkcji nie obejmuj tym ROLLBACK.
+
+**Przykład na start:**
+
+```sql
+CREATE OR REPLACE FUNCTION proc_lab.take_stock(p_id integer, p_quantity integer)
+RETURNS integer
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_remaining integer;
+BEGIN
+    IF p_id IS NULL OR p_quantity IS NULL OR p_quantity <= 0 THEN
+        RAISE EXCEPTION 'Invalid product or quantity' USING ERRCODE = '22023';
+    END IF;
+    UPDATE proc_lab.products AS p
+    SET stock = p.stock - p_quantity
+    WHERE p.product_id = p_id AND p.stock >= p_quantity
+    RETURNING p.stock INTO v_remaining;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Product missing or insufficient stock' USING ERRCODE = 'P0001';
+    END IF;
+    RETURN v_remaining;
+END;
+$$;
+BEGIN;
+SELECT proc_lab.take_stock(1, 2) AS remaining;
+SELECT stock FROM proc_lab.products WHERE product_id = 1;
+ROLLBACK;
+SELECT stock FROM proc_lab.products WHERE product_id = 1;
+```
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Data Output — wartości z SELECT, w kolejności wywołań:**
+
+```text
+3
+3
+5
+```
+
+W wierszu wielokolumnowym znak `|` rozdziela kolumny.
+
+**Próby błędnych argumentów — uruchamiaj osobno:**
+
+- `SELECT proc_lab.take_stock(1, 99);` → SQLSTATE `P0001`.
+- `SELECT proc_lab.take_stock(999, 1);` → SQLSTATE `P0001`.
+- `SELECT proc_lab.take_stock(1, 0);` → SQLSTATE `22023`.
+- `SELECT proc_lab.take_stock(1, NULL);` → SQLSTATE `22023`.
+
+</details>
+
+### Zadanie 13. Sprawdź brak częściowej zmiany
+
+Wykonaj take_stock(1, 99) wewnątrz podbloku z obsługą raise_exception. Po przechwyceniu wypisz Rejected i odczytaj stock. Stan ma pozostać 5. Sprawdź też liczbę rekordów: nadal 5.
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Messages — komunikaty programu:**
+
+```text
+Rejected
+```
+
+**Data Output — wartości z SELECT, w kolejności wywołań:**
+
+```text
+5
+5
+```
+
+W wierszu wielokolumnowym znak `|` rozdziela kolumny.
+
+</details>
+
+### Co wycofuje obsługa błędu?
+
+Gdy błąd zostaje przechwycony przez EXCEPTION, zmiany danych wykonane wewnątrz
+chronionego podbloku są wycofywane. Nie oznacza to automatycznego wycofania całej
+sesji ani wszystkich wcześniejszych operacji. W zadaniu 14 sprawdzimy to celowo:
+udana zmiana stanu zostanie cofnięta po późniejszym błędzie w tym samym podbloku.
+
+### Zadanie 14. Sprawdź wycofanie udanej zmiany w podbloku
+
+W podbloku najpierw wykonaj take_stock(1, 1), a potem celowo zgłoś RAISE EXCEPTION. Przechwyć raise_exception w tym samym podbloku. Po obsłudze odczytaj stan produktu. Wyjaśnij, dlaczego cofnięta została również wcześniejsza udana zmiana.
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Messages — komunikaty programu:**
+
+```text
+Subblock rolled back
+```
+
+**Data Output — wartości z SELECT, w kolejności wywołań:**
+
+```text
+5
+```
+
+W wierszu wielokolumnowym znak `|` rozdziela kolumny.
+
+</details>
+
+### Zadanie 15. Napisz funkcję wartości zapasu
+
+Samodzielnie utwórz stock_value(p_id integer) RETURNS numeric. Odczytaj cenę i stan przez INTO STRICT, zwróć ich iloczyn. Nie przechwytuj no_data_found: brak produktu ma być błędem, a nie zerową wartością zapasu. Sprawdź produkt 1 i produkt 4.
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Data Output — wartości z SELECT, w kolejności wywołań:**
+
+```text
+15000.00|0.00
+```
+
+W wierszu wielokolumnowym znak `|` rozdziela kolumny.
+
+**Próby błędnych argumentów — uruchamiaj osobno:**
+
+- `SELECT proc_lab.stock_value(999);` → SQLSTATE `P0002`.
+
+</details>
+
+### Zadanie 16. Dodaj parametr domyślny — dodatkowe
+
+Dodatkowo: utwórz discounted_price(p_price numeric, p_discount numeric DEFAULT 0.10). Zwróć cenę po rabacie zaokrągloną do dwóch miejsc. Odrzuć NULL, ujemną cenę i rabat spoza [0,1]. Sprawdź wywołanie z jednym argumentem oraz rabatem 0.20.
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Data Output — wartości z SELECT, w kolejności wywołań:**
+
+```text
+90.00|80.00
+```
+
+W wierszu wielokolumnowym znak `|` rozdziela kolumny.
+
+**Próby błędnych argumentów — uruchamiaj osobno:**
+
+- `SELECT proc_lab.discounted_price(100, 1.1);` → SQLSTATE `22023`.
+
+</details>
+
+### Zadanie 17. Odróżnij wynik od NOTICE — dodatkowe
+
+Dodatkowo: utwórz announced_double(p_value integer), wypisującą Input: wartość i zwracającą podwojoną liczbę. Wskaż, co trafia do Messages, a co do Data Output.
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Messages — komunikaty programu:**
+
+```text
+Input: 4
+```
+
+**Data Output — wartości z SELECT, w kolejności wywołań:**
+
+```text
+8
+```
+
+W wierszu wielokolumnowym znak `|` rozdziela kolumny.
+
+</details>
+
+### Zadanie 18. Złóż funkcje w raporcie — dodatkowe
+
+Dodatkowo: dla wszystkich produktów pokaż identyfikator, etykietę stock_label(stock) i stock_value(product_id). Posortuj po identyfikatorze. Raport nie powinien zmieniać stanów.
+
+<details>
+<summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
+
+**Data Output — wartości z SELECT, w kolejności wywołań:**
+
+```text
+1|low|15000.00
+2|sufficient|8000.00
+3|sufficient|2000.00
+4|empty|0.00
+5|sufficient|1600.00
+```
+
+W wierszu wielokolumnowym znak `|` rozdziela kolumny.
+
+</details>
+
+## Co pokazać prowadzącemu
+
+Zachowaj pełny plik z ponumerowanymi zadaniami. Przy omówieniu:
+
+1. Oddziel utworzenie funkcji od jej wywołania.
+2. Pokaż poprawny wynik i kontrolowany błąd walidacji.
+3. Wyjaśnij różnicę między INTO i INTO STRICT oraz politykę obsługi braku produktu.
+4. Pokaż przywrócenie stock po testach, następnie samodzielną funkcję z zadania 15.
+
+Na końcu uruchom [kontrolę danych](assets/sql/rsod-lab567/01_check.sql).
+Oczekujemy pierwotnych 43 sztuk i wartości 26600.00 PLN. Funkcje utworzone
+w swoim schemacie pozostaw do następnych zajęć. Procedury, wyzwalacze i projekt
+ERD są tematami dalszych bloków.
+
+## Gdy coś nie działa
+
+| Objaw | Co sprawdzić |
+|---|---|
+| Nie widzę wartości po DO | RAISE NOTICE odczytaj w Messages; DO nie tworzy tabeli wynikowej. |
+| Błąd przy DECLARE lub zmiennej | Wykonaj cały blok, nie samo wnętrze. |
+| Błąd tuż po BEGIN | W PL/pgSQL po BEGIN nie ma średnika; po END jest średnik. |
+| Brak schematu proc_lab | Sprawdź bazę połączenia i przygotowanie danych z labu 5. |
+| Transakcja jest przerwana | Wykonaj osobno ROLLBACK; po celowym błędzie w jawnej transakcji. |
+| Komunikaty mają inne brzmienie | Porównaj znaczenie oraz kod SQLSTATE; lokalizacja serwera może zmieniać tekst. |
+
+## Dokumentacja
+
+[RETURN i obsługa wyjątków](https://www.postgresql.org/docs/16/plpgsql-control-structures.html) oraz [RAISE](https://www.postgresql.org/docs/16/plpgsql-errors-and-messages.html).
+
+## Potwierdzenie zaliczenia
+
+Pokaż prowadzącemu swój plik `.sql` i wyjaśnij wskazane wyniki. Dopiero po
+**ustnym zaliczeniu całego laboratorium 7** zapisz potwierdzenie. Nie zgłaszamy
+oddzielnych zadań do sprawdzenia. Wybierz swoją dotychczasową grupę; datę i czas
+zapisze serwer. Ponowna próba dla tego samego e-maila i laboratorium nie tworzy
+drugiego wpisu.
+
+```{=html}
+<div id="lab-confirmation" data-lab="lab07" data-endpoint="https://sebastianzajac.pl/rsod-quiz/lab-progress.php" style="padding:20px;border:1px solid #ccd8e4;border-radius:8px">
+<form>
+<p><label>E-mail WAT: <input name="email" type="email" autocomplete="email" maxlength="254" required></label></p>
+<p><label>Grupa: <select name="group" required><option value="">Wybierz grupę</option><option value="1">Grupa 1</option><option value="2">Grupa 2</option><option value="3">Grupa 3</option></select></label></p>
+<p><label><input type="checkbox" required> Prowadzący ustnie zaliczył mi całe laboratorium 7.</label></p>
+<button type="submit">Prowadzący zaliczył laboratorium 7 — zapisz potwierdzenie</button>
+</form><p role="status" aria-live="polite"></p></div>
+<script src="assets/js/lab-confirmation.js"></script>
+```

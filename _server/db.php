@@ -27,6 +27,15 @@ function rsod_config(): array
         $config['answer_keys']['rsod2026']['lab02-start'] = $key;
     }
 
+    // SQL recap before the first PL/pgSQL laboratory; preserve local overrides.
+    if (!isset($config['answer_keys']['rsod2026']['lab05-start'])) {
+        $key = [];
+        foreach (['C', 'A', 'D', 'B', 'B', 'C', 'A', 'D'] as $index => $answer) {
+            $key['q' . ($index + 1)] = ['correct' => $answer, 'points' => 1];
+        }
+        $config['answer_keys']['rsod2026']['lab05-start'] = $key;
+    }
+
     return $config;
 }
 

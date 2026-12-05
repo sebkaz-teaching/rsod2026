@@ -223,3 +223,27 @@ Run `python3 _server/tests/test_lab_progress.py` to check the recap, filtering,
 idempotent per-lab confirmations and preservation of WDP teacher review.
 Instructor solutions and PostgreSQL verification inputs are in
 `_scenariusze/lab234/`; they are excluded from public page rendering.
+
+
+## RSOD laboratories 5–7: PL/pgSQL
+
+Upload the updated `db.php`, `lab-progress.php` and `lab-panel.php` into the
+existing `/rsod-quiz/` directory. Back up these files and the live database first.
+Preserve `config.local.php`, authentication files, `results.php`, `submit.php`
+and the data directory. No schema migration or new PHP dependency is required.
+GitHub Pages publishes the handouts but does not deploy this PHP backend.
+
+The confirmation endpoint accepts `lab05`, `lab06` and `lab07` in addition to
+existing labs. The summary keeps date, group and laboratory filters. Existing
+confirmations are unchanged. Students confirm each complete laboratory after
+oral approval; no individual task review queue is added.
+
+The new quiz key is `rsod2026 / lab05-start`: 8 SQL recap questions, 1 point each.
+`db.php` supplies the default on older deployments while preserving an explicit
+site-local override. Earlier lab and lecture keys are unchanged. Run
+`python3 _server/tests/test_lab_progress.py` to verify scoring, confirmations,
+filters, duplicate handling, authentication and the previous WDP flow.
+
+Student SQL setup is under `assets/sql/rsod-lab567/`. It creates an independent
+`proc_lab` schema. Instructor solutions and PostgreSQL verification remain local
+under `_scenariusze/lab567/` and must not be committed to a public repository.

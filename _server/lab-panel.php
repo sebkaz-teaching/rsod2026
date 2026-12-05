@@ -25,7 +25,9 @@ if (($_GET['course'] ?? '') === 'rsod2026') {
     }
     $lab = $_GET['lab'] ?? '';
     $labels = ['lab01' => '1 — pgAdmin', 'lab02' => '2 — podstawy SQL',
-        'lab03' => '3 — podzapytania', 'lab04' => '4 — złączenia'];
+        'lab03' => '3 — podzapytania', 'lab04' => '4 — złączenia',
+        'lab05' => '5 — bloki i zmienne', 'lab06' => '6 — warunki i pętle',
+        'lab07' => '7 — funkcje i wyjątki'];
     if (!is_string($lab) || ($lab !== '' && !isset($labels[$lab]))) {
         http_response_code(422); exit('Niepoprawne laboratorium.');
     }

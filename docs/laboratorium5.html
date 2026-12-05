@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pl" xml:lang="pl"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Laboratorium 5 — PL/pgSQL: bloki, zmienne i odczyt danych – Relacyjne Systemy Organizacji Danych</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-e53eac6f3a25f5e6c14afb8711b7faf1.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Brak wyników",
+    "search-matching-documents-text": "dopasowane dokumenty",
+    "search-copy-link-title": "Kopiuj link do wyszukiwania",
+    "search-hide-matches-text": "Ukryj dodatkowe dopasowania",
+    "search-more-match-text": "więcej dopasowań w tym dokumencie",
+    "search-more-matches-text": "więcej dopasowań w tym dokumencie",
+    "search-clear-button-title": "Wyczyść",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Anuluj",
+    "search-submit-button-title": "Zatwierdź",
+    "search-label": "Szukaj"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body class="nav-sidebar docked quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Pasek narzędzi">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Przełącz pasek boczny" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Okruszki chleba"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./laboratorium1.html">Laboratoria</a></li><li class="breadcrumb-item"><a href="./laboratorium5.html">Laboratorium 5 — PL/pgSQL: bloki, zmienne i odczyt danych</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Szukaj" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Serwis internetowy">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Relacyjne Systemy Organizacji Danych</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Szukaj"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Informacje ogólne</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Laboratoria</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./laboratorium1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Laboratorium 1 — pierwsze kroki w pgAdmin</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./laboratorium2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Laboratorium 2 — SQL: filtrowanie, sortowanie i agregacje</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./laboratorium3.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Laboratorium 3 — podzapytania i zapytania skorelowane</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./laboratorium4.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Laboratorium 4 — złączenia i iloczyn kartezjański</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./laboratorium5.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Laboratorium 5 — PL/pgSQL: bloki, zmienne i odczyt danych</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./laboratorium6.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Laboratorium 6 — PL/pgSQL: warunki i pętle</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./laboratorium7.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Laboratorium 7 — PL/pgSQL: funkcje i obsługa wyjątków</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Wykłady</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lectures/wyklad1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Od pliku do bazy danych</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lectures/wyklad2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Model relacyjny i podstawy SQL</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lectures/wyklad3.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Struktura logiczna i normalizacja baz danych</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lectures/wyklad4.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Programowanie w bazie danych — PL/pgSQL</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lectures/wyklad5.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Przetwarzanie transakcyjne — ACID, współbieżność i izolacja</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title"><strong>Sections</strong></h2>
+   
+  <ul class="collapse">
+  <li><a href="#plan-90-minut" id="toc-plan-90-minut" class="nav-link active" data-scroll-target="#plan-90-minut">Plan — 90 minut</a></li>
+  <li><a href="#test-z-sql-10-minut" id="toc-test-z-sql-10-minut" class="nav-link" data-scroll-target="#test-z-sql-10-minut">Test z SQL — 10 minut</a></li>
+  <li><a href="#przygotowanie-windows-i-pgadmin" id="toc-przygotowanie-windows-i-pgadmin" class="nav-link" data-scroll-target="#przygotowanie-windows-i-pgadmin">Przygotowanie — Windows i pgAdmin</a></li>
+  <li><a href="#jak-uruchamiać-i-zapisywać-kod" id="toc-jak-uruchamiać-i-zapisywać-kod" class="nav-link" data-scroll-target="#jak-uruchamiać-i-zapisywać-kod">Jak uruchamiać i zapisywać kod</a></li>
+  <li><a href="#zadania" id="toc-zadania" class="nav-link" data-scroll-target="#zadania">Zadania</a></li>
+  <li><a href="#co-pokazać-prowadzącemu" id="toc-co-pokazać-prowadzącemu" class="nav-link" data-scroll-target="#co-pokazać-prowadzącemu">Co pokazać prowadzącemu</a></li>
+  <li><a href="#gdy-coś-nie-działa" id="toc-gdy-coś-nie-działa" class="nav-link" data-scroll-target="#gdy-coś-nie-działa">Gdy coś nie działa</a></li>
+  <li><a href="#dokumentacja" id="toc-dokumentacja" class="nav-link" data-scroll-target="#dokumentacja">Dokumentacja</a></li>
+  <li><a href="#potwierdzenie-zaliczenia" id="toc-potwierdzenie-zaliczenia" class="nav-link" data-scroll-target="#potwierdzenie-zaliczenia">Potwierdzenie zaliczenia</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Okruszki chleba"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./laboratorium1.html">Laboratoria</a></li><li class="breadcrumb-item"><a href="./laboratorium5.html">Laboratorium 5 — PL/pgSQL: bloki, zmienne i odczyt danych</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Laboratorium 5 — PL/pgSQL: bloki, zmienne i odczyt danych</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Pracujemy w <strong>PL/pgSQL, czyli języku proceduralnym PostgreSQL</strong>. Nazwa PL/SQL dotyczy Oracle; nie zmieniamy silnika ani programu pgAdmin.</p>
+<section id="plan-90-minut" class="level2">
+<h2 class="anchored" data-anchor-id="plan-90-minut">Plan — 90 minut</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Czas</th>
+<th>Praca</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0–10 min</td>
+<td>Test z SQL</td>
+</tr>
+<tr class="even">
+<td>10–20 min</td>
+<td>Przygotowanie danych, DO i Messages</td>
+</tr>
+<tr class="odd">
+<td>20–40 min</td>
+<td>Zadania 1–7: zmienne i obliczenia</td>
+</tr>
+<tr class="even">
+<td>40–65 min</td>
+<td>Zadania 8–12: SELECT INTO i agregacje</td>
+</tr>
+<tr class="odd">
+<td>65–85 min</td>
+<td>Zadania 13–15: FOUND i samodzielny raport</td>
+</tr>
+<tr class="even">
+<td>85–90 min</td>
+<td>Omówienie i potwierdzenie</td>
+</tr>
+</tbody>
+</table>
+<p>Zadania <strong>1–15 to ścieżka podstawowa</strong>, a <strong>16–18 to rozszerzenia</strong>. Wykonuj zadania po kolei; funkcje z laboratorium 7 są używane dalej w tym bloku.</p>
+</section>
+<section id="test-z-sql-10-minut" class="level2">
+<h2 class="anchored" data-anchor-id="test-z-sql-10-minut">Test z SQL — 10 minut</h2>
+<p>Osiem pytań z laboratoriów 2–4: warunki, agregacje, podzapytania i złączenia. Pracuj samodzielnie. Każde pytanie ma jedną poprawną odpowiedź i jest warte 1 punkt. Wynik trafi do podsumowania prowadzącego jako <code>lab05-start</code>. Ten test nie wymaga jeszcze znajomości PL/pgSQL.</p>
+<div id="course-quiz"></div>
+<script src="assets/js/quiz-engine.js?v=20261124"></script>
+<script>
+CourseQuiz.mount(document.getElementById('course-quiz'), {
+  "course": "rsod2026",
+  "lecture": "lab05-start",
+  "title": "SQL przed pierwszym blokiem PL/pgSQL",
+  "submitUrl": "https://sebastianzajac.pl/rsod-quiz/submit.php",
+  "questions": [
+    {
+      "id": "q1",
+      "points": 1,
+      "diff": "SQL — powtórzenie",
+      "text": "Czym różnią się WHERE i HAVING?",
+      "options": [
+        {
+          "v": "A",
+          "t": "Obie klauzule zawsze filtrują pojedyncze rekordy"
+        },
+        {
+          "v": "B",
+          "t": "HAVING sortuje, WHERE grupuje"
+        },
+        {
+          "v": "C",
+          "t": "WHERE filtruje wiersze przed grupowaniem, HAVING filtruje grupy"
+        },
+        {
+          "v": "D",
+          "t": "WHERE wymaga agregacji, HAVING jej zabrania"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "points": 1,
+      "diff": "SQL — powtórzenie",
+      "text": "Tabela ma 3 wiersze, a w kolumnie supplier jest jeden NULL. Co zwrócą COUNT(*) i COUNT(supplier)?",
+      "options": [
+        {
+          "v": "A",
+          "t": "Odpowiednio 3 i 2"
+        },
+        {
+          "v": "B",
+          "t": "Odpowiednio 2 i 3"
+        },
+        {
+          "v": "C",
+          "t": "Oba wyniki to 3"
+        },
+        {
+          "v": "D",
+          "t": "Oba wyniki to NULL"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "points": 1,
+      "diff": "SQL — powtórzenie",
+      "text": "Jak poprawnie wybrać produkty bez podanego dostawcy?",
+      "options": [
+        {
+          "v": "A",
+          "t": "WHERE supplier = NULL"
+        },
+        {
+          "v": "B",
+          "t": "WHERE supplier = 'NULL'"
+        },
+        {
+          "v": "C",
+          "t": "WHERE supplier <> NULL"
+        },
+        {
+          "v": "D",
+          "t": "WHERE supplier IS NULL"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "points": 1,
+      "diff": "SQL — powtórzenie",
+      "text": "Jaki jest wynik AVG dla wartości 10, 20 i NULL?",
+      "options": [
+        {
+          "v": "A",
+          "t": "10"
+        },
+        {
+          "v": "B",
+          "t": "15"
+        },
+        {
+          "v": "C",
+          "t": "30"
+        },
+        {
+          "v": "D",
+          "t": "NULL"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "points": 1,
+      "diff": "SQL — powtórzenie",
+      "text": "Ile par tworzy CROSS JOIN tabel mających 3 i 4 wiersze?",
+      "options": [
+        {
+          "v": "A",
+          "t": "7"
+        },
+        {
+          "v": "B",
+          "t": "12"
+        },
+        {
+          "v": "C",
+          "t": "3"
+        },
+        {
+          "v": "D",
+          "t": "4"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "points": 1,
+      "diff": "SQL — powtórzenie",
+      "text": "Co robi customers LEFT JOIN orders ON orders.customer_id = customers.customer_id?",
+      "options": [
+        {
+          "v": "A",
+          "t": "Zachowuje tylko klientów mających zamówienia"
+        },
+        {
+          "v": "B",
+          "t": "Zawsze daje dokładnie jeden wiersz na klienta"
+        },
+        {
+          "v": "C",
+          "t": "Zachowuje klientów bez zamówień, wypełniając prawą stronę NULL"
+        },
+        {
+          "v": "D",
+          "t": "Zachowuje wyłącznie zamówienia gościnne"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "points": 1,
+      "diff": "SQL — powtórzenie",
+      "text": "Jak znaleźć produkty droższe od średniej ceny produktów?",
+      "options": [
+        {
+          "v": "A",
+          "t": "Porównać price z podzapytaniem SELECT AVG(price) FROM products"
+        },
+        {
+          "v": "B",
+          "t": "Użyć WHERE price > AVG(price) bez podzapytania i grupowania"
+        },
+        {
+          "v": "C",
+          "t": "Dodać DISTINCT do price"
+        },
+        {
+          "v": "D",
+          "t": "Użyć tylko ORDER BY price"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "points": 1,
+      "diff": "SQL — powtórzenie",
+      "text": "Dlaczego NOT IN z podzapytaniem zawierającym NULL może nie znaleźć oczekiwanych rekordów?",
+      "options": [
+        {
+          "v": "A",
+          "t": "NULL oznacza zero, więc odrzuca zera"
+        },
+        {
+          "v": "B",
+          "t": "NOT IN usuwa duplikaty"
+        },
+        {
+          "v": "C",
+          "t": "NULL automatycznie dopasowuje każdy identyfikator"
+        },
+        {
+          "v": "D",
+          "t": "Przy braku dopasowania wynik porównania może być UNKNOWN, a WHERE wymaga TRUE"
+        }
+      ]
+    }
+  ]
+});
+</script>
+</section>
+<section id="przygotowanie-windows-i-pgadmin" class="level2">
+<h2 class="anchored" data-anchor-id="przygotowanie-windows-i-pgadmin">Przygotowanie — Windows i pgAdmin</h2>
+<p>Korzystaj z zainstalowanych PostgreSQL i pgAdmin, tak jak wcześniej. Wybierz <strong>własną bazę</strong> → PPM → <strong>Query Tool</strong>. Nie wykonuj zadań w bazie innego studenta ani w bazie systemowej.</p>
+<ol type="1">
+<li>Pobierz <a href="assets/sql/rsod-lab567/00_setup.sql">00_setup.sql</a>.</li>
+<li>Otwórz go w Query Tool przez <strong>Open File</strong>, zaznacz <strong>cały plik</strong> i wykonaj.</li>
+<li>W Messages sprawdź zakończenie, następnie odśwież <strong>Schemas</strong> w drzewie.</li>
+<li>Zestaw tworzy osobny schemat <code>proc_lab</code>. Nie zmienia <code>shop_lab</code> z poprzednich zajęć.</li>
+<li>Otwórz <a href="assets/sql/rsod-lab567/01_check.sql">01_check.sql</a> i sprawdź dane.</li>
+</ol>
+<p>Skrypt startowy uruchom <strong>raz</strong>. Gdy <code>proc_lab</code> już istnieje, nie usuwaj schematu ani nie uruchamiaj go ponownie. Jeśli przypadkowo powtórzony skrypt zwrócił błąd, wykonaj osobno <code>ROLLBACK;</code> i sprawdź istniejące dane. Skrypt nie nadpisuje obiektów.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>product_id</th>
+<th>product_name</th>
+<th>category</th>
+<th style="text-align: right;">price</th>
+<th style="text-align: right;">stock</th>
+<th>supplier</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Laptop</td>
+<td>computers</td>
+<td style="text-align: right;">3000.00</td>
+<td style="text-align: right;">5</td>
+<td>Acme</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Monitor</td>
+<td>displays</td>
+<td style="text-align: right;">800.00</td>
+<td style="text-align: right;">10</td>
+<td>NULL</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Keyboard</td>
+<td>accessories</td>
+<td style="text-align: right;">100.00</td>
+<td style="text-align: right;">20</td>
+<td>Acme</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Mouse</td>
+<td>accessories</td>
+<td style="text-align: right;">50.00</td>
+<td style="text-align: right;">0</td>
+<td>NULL</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Router</td>
+<td>network</td>
+<td style="text-align: right;">200.00</td>
+<td style="text-align: right;">8</td>
+<td>NetCo</td>
+</tr>
+</tbody>
+</table>
+<p>Kontrola: <strong>5 rekordów, 43 sztuki, wartość zapasu 26600.00 PLN</strong>. NULL oznacza brak wartości, nie tekst. <code>price</code> to <code>numeric(10,2)</code>, <code>stock</code> to <code>integer</code> z ograniczeniem <code>stock &gt;= 0</code>. Mniejszy zestaw zachowuje znany kontekst sklepu, ale jest niezależny od danych poprzedniego bloku.</p>
+</section>
+<section id="jak-uruchamiać-i-zapisywać-kod" class="level2">
+<h2 class="anchored" data-anchor-id="jak-uruchamiać-i-zapisywać-kod">Jak uruchamiać i zapisywać kod</h2>
+<ul>
+<li>Zapisuj pracę w pliku <code>labNN_numer_albumu.sql</code>, rozdzielając zadania komentarzami, np. <code>-- Task 03</code>. Nie nadpisuj skryptu startowego.</li>
+<li>Zaznaczaj <strong>cały blok</strong> od <code>DO $$</code> do końcowego <code>$$;</code> i używaj przycisku wykonania w Query Tool. Samo zaznaczenie wnętrza bloku nie wystarczy.</li>
+<li>Komunikaty <code>RAISE NOTICE</code> odczytuj w <strong>Messages</strong>. Wyniki zwykłego <code>SELECT</code> oraz wywołań funkcji przez <code>SELECT</code> znajdziesz w <strong>Data Output</strong>.</li>
+<li>W ustawieniach Query Tool pozostaw <strong>Auto commit</strong> włączone. Wyjątkiem są wyraźnie oznaczone testy <code>BEGIN; ... ROLLBACK;</code>, które wykonujesz w całości.</li>
+<li>Rozwijane kontrole pokazują oczekiwany rezultat wersji początkowej. Po zmianie parametrów samodzielnie przewiduj nowy wynik. Komunikaty systemowe zależą od wersji i języka serwera; sprawdzaj sens i SQLSTATE, nie tylko dokładny tekst błędu.</li>
+</ul>
+<p>Po celowym błędzie wykonuj następny przykład osobno. Jeśli sesja zgłasza <code>current transaction is aborted</code>, wykonaj <code>ROLLBACK;</code>, a następnie ponów właściwe zadanie. Nie używaj tej instrukcji w środku niedokończonego przykładu.</p>
+<p>Pobierz <a href="assets/sql/rsod-lab567/05_start.sql">plik z przykładami na start</a> — zawiera tylko przykłady prowadzone, nie komplet rozwiązań. Uruchamiaj wybrany przykład, nie cały plik jednocześnie. Własne rozwiązania zapisuj w osobnym pliku.</p>
+</section>
+<section id="zadania" class="level2">
+<h2 class="anchored" data-anchor-id="zadania">Zadania</h2>
+<section id="blok-kod-programu-i-transakcja-to-różne-rzeczy" class="level3">
+<h3 class="anchored" data-anchor-id="blok-kod-programu-i-transakcja-to-różne-rzeczy">Blok, kod programu i transakcja to różne rzeczy</h3>
+<p>W <code>DO $$ ... $$;</code> delimitery <code>$$</code> otaczają tekst programu. <code>DECLARE</code> jest opcjonalną sekcją deklaracji; po nim występują <code>BEGIN</code>, instrukcje i <code>END;</code>. <strong>Nie dodawaj średnika tuż po proceduralnym BEGIN.</strong> Średniki kończą deklaracje oraz instrukcje. <code>DO</code> nie tworzy trwałej funkcji; wykonuje blok jednorazowo.</p>
+<p>Proceduralne <code>BEGIN ... END</code> grupuje instrukcje programu. SQL-owe <code>BEGIN;</code> rozpoczyna transakcję. Na tym etapie prawie wszystkie bloki tylko czytają dane lub obliczają wartości lokalne; nie zatrzymują się, aby pytać użytkownika o dane. Parametry ćwiczenia zmieniasz w kodzie przed kolejnym uruchomieniem.</p>
+</section>
+<section id="zadanie-1.-wykonaj-pierwszy-blok-do" class="level3">
+<h3 class="anchored" data-anchor-id="zadanie-1.-wykonaj-pierwszy-blok-do">Zadanie 1. Wykonaj pierwszy blok DO</h3>
+<p>Wykonaj cały przykład, od DO do końcowego średnika. Otwórz Messages i odszukaj komunikat. Następnie zmień jego tekst i wykonaj ponownie. Do kontroli zachowaj wersję początkową.</p>
+<p><strong>Przykład na start:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>DO $$</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    RAISE NOTICE <span class="st">'Hello from PostgreSQL'</span>;</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="cf">END</span>;</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>$$;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Wskazówka:</strong> Nie zaznaczaj tylko RAISE NOTICE. Zewnętrzny SQL wysyła do serwera cały blok jako jedną instrukcję.</p>
+<details>
+<summary>
+Wynik kontrolny — rozwiń po samodzielnej próbie
+</summary>
+<p><strong>Messages — komunikaty programu:</strong></p>
+<pre class="text"><code>Hello from PostgreSQL</code></pre>
+</details>
+</section>
+<section id="zadanie-2.-zadeklaruj-zmienną" class="level3">
+<h3 class="anchored" data-anchor-id="zadanie-2.-zadeklaruj-zmienną">Zadanie 2. Zadeklaruj zmienną</h3>
+<p>Uruchom przykład z DECLARE. Zmień v_name na własny krótki tekst i sprawdź komunikat. Nazwa zmiennej pozostaje taka sama, zmienia się jej wartość.</p>
+<p><strong>Przykład na start:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>DO $$</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">DECLARE</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    v_name text <span class="op">:=</span> <span class="st">'Student'</span>;</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    RAISE NOTICE <span class="st">'Hello, %'</span>, v_name;</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="cf">END</span>;</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>$$;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<details>
+<summary>
+Wynik kontrolny — rozwiń po samodzielnej próbie
+</summary>
+<p><strong>Messages — komunikaty programu:</strong></p>
+<pre class="text"><code>Hello, Student</code></pre>
+</details>
+</section>
+<section id="zadanie-3.-zmień-wartość-przez-przypisanie" class="level3">
+<h3 class="anchored" data-anchor-id="zadanie-3.-zmień-wartość-przez-przypisanie">Zadanie 3. Zmień wartość przez przypisanie</h3>
+<p>Zadeklaruj v_quantity typu integer z wartością 3. Wypisz ją, dodaj 2 przez := i wypisz ponownie. Użyj dwóch komunikatów o formacie podanym w kontroli.</p>
+<p><strong>Wskazówka:</strong> Przypisanie zmienia zmienną tylko w bieżącym wykonaniu bloku. Ponowne uruchomienie zaczyna od 3.</p>
+<details>
+<summary>
+Wynik kontrolny — rozwiń po samodzielnej próbie
+</summary>
+<p><strong>Messages — komunikaty programu:</strong></p>
+<pre class="text"><code>Before: 3
+After: 5</code></pre>
+</details>
+</section>
+<section id="zadanie-4.-połącz-typy-i-wartości" class="level3">
+<h3 class="anchored" data-anchor-id="zadanie-4.-połącz-typy-i-wartości">Zadanie 4. Połącz typy i wartości</h3>
+<p>Uruchom blok, a następnie zastąp nazwy i liczby własnymi wartościami. Wskaż text, integer, numeric i boolean. Zwróć uwagę, że literał logiczny true nie wymaga apostrofów.</p>
+<p><strong>Przykład na start:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>DO $$</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">DECLARE</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    v_name text <span class="op">:=</span> <span class="st">'Keyboard'</span>;</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    v_quantity <span class="dt">integer</span> <span class="op">:=</span> <span class="dv">2</span>;</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    v_price <span class="dt">numeric</span>(<span class="dv">10</span>,<span class="dv">2</span>) <span class="op">:=</span> <span class="fl">100.00</span>;</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    v_available <span class="dt">boolean</span> <span class="op">:=</span> <span class="kw">true</span>;</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    RAISE NOTICE <span class="st">'Product: %, quantity: %, price: %, available: %'</span>,</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>        v_name, v_quantity, v_price, v_available;</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="cf">END</span>;</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>$$;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<details>
+<summary>
+Wynik kontrolny — rozwiń po samodzielnej próbie
+</summary>
+<p><strong>Messages — komunikaty programu:</strong></p>
+<pre class="text"><code>Product: Keyboard, quantity: 2, price: 100.00, available: t</code></pre>
+</details>
+</section>
+<section id="zadanie-5.-oblicz-wartość-pozycji" class="level3">
+<h3 class="anchored" data-anchor-id="zadanie-5.-oblicz-wartość-pozycji">Zadanie 5. Oblicz wartość pozycji</h3>
+<p>Zadeklaruj cenę 100.00 i ilość 3. Przypisz ich iloczyn do v_total typu numeric(10,2). Wypisz wynik. Zmień ilość na 5 i przewidź nowy wynik przed wykonaniem.</p>
+<details>
+<summary>
+Wynik kontrolny — rozwiń po samodzielnej próbie
+</summary>
+<p><strong>Messages — komunikaty programu:</strong></p>
+<pre class="text"><code>Line total: 300.00</code></pre>
+</details>
+</section>
+<section id="zadanie-6.-użyj-stałej-do-obliczenia-brutto" class="level3">
+<h3 class="anchored" data-anchor-id="zadanie-6.-użyj-stałej-do-obliczenia-brutto">Zadanie 6. Użyj stałej do obliczenia brutto</h3>
+<p>Zadeklaruj v_vat CONSTANT numeric := 0.23 i kwotę netto 100.00. Oblicz brutto jako netto * (1 + v_vat), z wynikiem numeric(10,2). Nie próbuj aktualizować stałej.</p>
+<details>
+<summary>
+Wynik kontrolny — rozwiń po samodzielnej próbie
+</summary>
+<p><strong>Messages — komunikaty programu:</strong></p>
+<pre class="text"><code>Gross: 123.00</code></pre>
+</details>
+</section>
+<section id="zadanie-7.-zobacz-domyślne-null" class="level3">
+<h3 class="anchored" data-anchor-id="zadanie-7.-zobacz-domyślne-null">Zadanie 7. Zobacz domyślne NULL</h3>
+<p>Zadeklaruj v_quantity integer bez wartości początkowej. Wypisz wartość v_quantity + 1 oraz COALESCE(v_quantity, 0) + 1. Wyjaśnij różnicę; nie utożsamiaj NULL z zerem.</p>
+<details>
+<summary>
+Wynik kontrolny — rozwiń po samodzielnej próbie
+</summary>
+<p><strong>Messages — komunikaty programu:</strong></p>
+<pre class="text"><code>Without default: &lt;NULL&gt;
+With fallback: 1</code></pre>
+</details>
+</section>
+<section id="select-into-wewnątrz-plpgsql" class="level3">
+<h3 class="anchored" data-anchor-id="select-into-wewnątrz-plpgsql">SELECT INTO wewnątrz PL/pgSQL</h3>
+<p><code>SELECT kolumna INTO zmienna FROM ...</code> zapisuje wynik w zmiennej. W naszych zadaniach wyszukiwanie po kluczu głównym daje najwyżej jeden wiersz. Zwykłe INTO przy braku wiersza ustawia wynik na NULL, a przy wielu wierszach pobiera pierwszy; bez ORDER BY nie zakładaj, który to będzie. Na labie 7 użyjemy <strong>INTO STRICT</strong>, aby wymagać dokładnie jednego rekordu.</p>
+<p>Stosujemy prefiks <code>v_</code> dla zmiennych i alias <code>p</code> dla tabeli, np. <code>p.price</code>. To zapobiega niejednoznaczności między nazwą zmiennej a nazwą kolumny. Samodzielny SQL <code>SELECT ... INTO nowa_tabela</code> ma inne znaczenie — tutaj pracujemy <strong>wewnątrz bloku PL/pgSQL</strong>.</p>
+</section>
+<section id="zadanie-8.-odczytaj-cenę-do-zmiennej" class="level3">
+<h3 class="anchored" data-anchor-id="zadanie-8.-odczytaj-cenę-do-zmiennej">Zadanie 8. Odczytaj cenę do zmiennej</h3>
+<p>Wykonaj przykład SELECT INTO dla produktu 2. Wskaż kolumnę źródłową, zmienną docelową i warunek wyboru. Nie jest to tworzenie nowej tabeli.</p>
+<p><strong>Przykład na start:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>DO $$</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="kw">DECLARE</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    v_price <span class="dt">numeric</span>(<span class="dv">10</span>,<span class="dv">2</span>);</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">SELECT</span> p.price <span class="kw">INTO</span> v_price</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">FROM</span> proc_lab.products <span class="kw">AS</span> p</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">WHERE</span> p.product_id <span class="op">=</span> <span class="dv">2</span>;</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    RAISE NOTICE <span class="st">'Monitor price: %'</span>, v_price;</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="cf">END</span>;</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>$$;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<details>
+<summary>
+Wynik kontrolny — rozwiń po samodzielnej próbie
+</summary>
+<p><strong>Messages — komunikaty programu:</strong></p>
+<pre class="text"><code>Monitor price: 800.00</code></pre>
+</details>
+</section>
+<section id="zadanie-9.-odczytaj-kilka-kolumn" class="level3">
+<h3 class="anchored" data-anchor-id="zadanie-9.-odczytaj-kilka-kolumn">Zadanie 9. Odczytaj kilka kolumn</h3>
+<p>Dla produktu 3 odczytaj product_name, price i stock do trzech zmiennych. Wypisz je w jednej wiadomości. Zachowaj zgodność kolejności kolumn i zmiennych.</p>
+<details>
+<summary>
+Wynik kontrolny — rozwiń po samodzielnej próbie
+</summary>
+<p><strong>Messages — komunikaty programu:</strong></p>
+<pre class="text"><code>Product: Keyboard, price: 100.00, stock: 20</code></pre>
+</details>
+</section>
+<section id="zadanie-10.-połącz-odczyt-i-obliczenie" class="level3">
+<h3 class="anchored" data-anchor-id="zadanie-10.-połącz-odczyt-i-obliczenie">Zadanie 10. Połącz odczyt i obliczenie</h3>
+<p>Dla Routera (id 5) odczytaj cenę i stan, oblicz wartość zapasu i wypisz wynik. Odczyt zmiennych nie aktualizuje rekordu.</p>
+<details>
+<summary>
+Wynik kontrolny — rozwiń po samodzielnej próbie
+</summary>
+<p><strong>Messages — komunikaty programu:</strong></p>
+<pre class="text"><code>Router stock value: 1600.00</code></pre>
+</details>
+</section>
+<section id="zadanie-11.-zapisz-wynik-agregacji" class="level3">
+<h3 class="anchored" data-anchor-id="zadanie-11.-zapisz-wynik-agregacji">Zadanie 11. Zapisz wynik agregacji</h3>
+<p>Zapisz COUNT(*) w zmiennej bigint i SUM(stock) w drugiej zmiennej bigint. Wypisz liczbę produktów oraz łączny stan. Zwróć uwagę, że wynik COUNT ma typ bigint.</p>
+<p><strong>Przykład na start:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>DO $$</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="kw">DECLARE</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    v_count bigint;</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    v_total_stock bigint;</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">SELECT</span> <span class="fu">COUNT</span>(<span class="op">*</span>), <span class="fu">SUM</span>(p.stock) <span class="kw">INTO</span> v_count, v_total_stock</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">FROM</span> proc_lab.products <span class="kw">AS</span> p;</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    RAISE NOTICE <span class="st">'Products: %, total stock: %'</span>, v_count, v_total_stock;</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="cf">END</span>;</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>$$;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<details>
+<summary>
+Wynik kontrolny — rozwiń po samodzielnej próbie
+</summary>
+<p><strong>Messages — komunikaty programu:</strong></p>
+<pre class="text"><code>Products: 5, total stock: 43</code></pre>
+</details>
+</section>
+<section id="zadanie-12.-pobierz-typ-przez-type" class="level3">
+<h3 class="anchored" data-anchor-id="zadanie-12.-pobierz-typ-przez-type">Zadanie 12. Pobierz typ przez %TYPE</h3>
+<p>Zadeklaruj v_price jako proc_lab.products.price%TYPE. Odczytaj cenę Laptopa i wypisz. Wskaż, do której kolumny odwołuje się deklaracja.</p>
+<p><strong>Wskazówka:</strong> %TYPE przejmuje typ kolumny, ale nie jej wartości, DEFAULT ani ograniczenia NOT NULL.</p>
+<details>
+<summary>
+Wynik kontrolny — rozwiń po samodzielnej próbie
+</summary>
+<p><strong>Messages — komunikaty programu:</strong></p>
+<pre class="text"><code>Laptop price: 3000.00</code></pre>
+</details>
+</section>
+<section id="co-mówi-found" class="level3">
+<h3 class="anchored" data-anchor-id="co-mówi-found">Co mówi FOUND?</h3>
+<p>Po <code>SELECT INTO</code> zmienna logiczna FOUND informuje, czy odczytano wiersz. Nie mówi, czy odczytana kolumna ma wartość różną od NULL. Sprawdzaj ją od razu po instrukcji, której wynik Cię interesuje: kolejne polecenia mogą ją zmienić.</p>
+</section>
+<section id="zadanie-13.-sprawdź-brak-rekordu-i-found" class="level3">
+<h3 class="anchored" data-anchor-id="zadanie-13.-sprawdź-brak-rekordu-i-found">Zadanie 13. Sprawdź brak rekordu i FOUND</h3>
+<p>Uruchom SELECT INTO szukający id 999. Zapisz FOUND do v_found bezpośrednio po SELECT, przed innymi zapytaniami, i wypisz wynik oraz cenę. Wyjaśnij brak błędu przy zwykłym INTO.</p>
+<p><strong>Przykład na start:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>DO $$</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="kw">DECLARE</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    v_price <span class="dt">numeric</span>(<span class="dv">10</span>,<span class="dv">2</span>) <span class="op">:=</span> <span class="dv">123</span>;</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    v_found <span class="dt">boolean</span>;</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">SELECT</span> p.price <span class="kw">INTO</span> v_price <span class="kw">FROM</span> proc_lab.products <span class="kw">AS</span> p <span class="kw">WHERE</span> p.product_id <span class="op">=</span> <span class="dv">999</span>;</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    v_found <span class="op">:=</span> FOUND;</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>    RAISE NOTICE <span class="st">'Found: %, price: %'</span>, v_found, v_price;</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a><span class="cf">END</span>;</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>$$;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<details>
+<summary>
+Wynik kontrolny — rozwiń po samodzielnej próbie
+</summary>
+<p><strong>Messages — komunikaty programu:</strong></p>
+<pre class="text"><code>Found: f, price: &lt;NULL&gt;</code></pre>
+</details>
+</section>
+<section id="zadanie-14.-rozróżnij-zero-wierszy-i-null-w-kolumnie" class="level3">
+<h3 class="anchored" data-anchor-id="zadanie-14.-rozróżnij-zero-wierszy-i-null-w-kolumnie">Zadanie 14. Rozróżnij zero wierszy i NULL w kolumnie</h3>
+<p>Odczytaj supplier produktu 2 i od razu zapamiętaj FOUND. Dostawca tego produktu jest NULL, ale produkt istnieje. Porównaj z zadaniem 13.</p>
+<details>
+<summary>
+Wynik kontrolny — rozwiń po samodzielnej próbie
+</summary>
+<p><strong>Messages — komunikaty programu:</strong></p>
+<pre class="text"><code>Found: t, supplier: &lt;NULL&gt;</code></pre>
+</details>
+</section>
+<section id="zadanie-15.-napisz-własny-raport-jednego-produktu" class="level3">
+<h3 class="anchored" data-anchor-id="zadanie-15.-napisz-własny-raport-jednego-produktu">Zadanie 15. Napisz własny raport jednego produktu</h3>
+<p>Samodzielnie napisz kompletny DO. Dla id 1 odczytaj nazwę, cenę i stan. Policz zapas oraz cenę po rabacie 10%. Wypisz nazwę, wartość zapasu i cenę po rabacie. Nie aktualizuj products.</p>
+<details>
+<summary>
+Wynik kontrolny — rozwiń po samodzielnej próbie
+</summary>
+<p><strong>Messages — komunikaty programu:</strong></p>
+<pre class="text"><code>Product: Laptop, stock value: 15000.00, discount price: 2700.00</code></pre>
+</details>
+</section>
+<section id="zadanie-16.-sprawdź-dzielenie-całkowite-dodatkowe" class="level3">
+<h3 class="anchored" data-anchor-id="zadanie-16.-sprawdź-dzielenie-całkowite-dodatkowe">Zadanie 16. Sprawdź dzielenie całkowite — dodatkowe</h3>
+<p>Dodatkowo: wypisz 5 / 2 oraz 5::numeric / 2, zaokrąglając drugi wynik do dwóch miejsc. Wyjaśnij wpływ typów operandów.</p>
+<details>
+<summary>
+Wynik kontrolny — rozwiń po samodzielnej próbie
+</summary>
+<p><strong>Messages — komunikaty programu:</strong></p>
+<pre class="text"><code>Integer: 2, numeric: 2.50</code></pre>
+</details>
+</section>
+<section id="zadanie-17.-przećwicz-zakres-zmiennych-dodatkowe" class="level3">
+<h3 class="anchored" data-anchor-id="zadanie-17.-przećwicz-zakres-zmiennych-dodatkowe">Zadanie 17. Przećwicz zakres zmiennych — dodatkowe</h3>
+<p>Dodatkowo: zadeklaruj v_value = 10 w bloku zewnętrznym i v_value = 20 w podbloku. Wypisz obie wartości we właściwych miejscach, następnie jeszcze raz wartość zewnętrzną.</p>
+<details>
+<summary>
+Wynik kontrolny — rozwiń po samodzielnej próbie
+</summary>
+<p><strong>Messages — komunikaty programu:</strong></p>
+<pre class="text"><code>Outer before: 10
+Inner: 20
+Outer after: 10</code></pre>
+</details>
+</section>
+<section id="zadanie-18.-połącz-średnią-i-wartość-zapasu-dodatkowe" class="level3">
+<h3 class="anchored" data-anchor-id="zadanie-18.-połącz-średnią-i-wartość-zapasu-dodatkowe">Zadanie 18. Połącz średnią i wartość zapasu — dodatkowe</h3>
+<p>Dodatkowo: w jednym SELECT INTO odczytaj średnią cenę oraz SUM(price * stock). Wypisz oba wyniki zaokrąglone do dwóch miejsc. Nie zastępuj tego pętlą.</p>
+<details>
+<summary>
+Wynik kontrolny — rozwiń po samodzielnej próbie
+</summary>
+<p><strong>Messages — komunikaty programu:</strong></p>
+<pre class="text"><code>Mean price: 830.00, stock value: 26600.00</code></pre>
+</details>
+</section>
+</section>
+<section id="co-pokazać-prowadzącemu" class="level2">
+<h2 class="anchored" data-anchor-id="co-pokazać-prowadzącemu">Co pokazać prowadzącemu</h2>
+<p>Zachowaj pełny plik z ponumerowanymi zadaniami. Przy omówieniu:</p>
+<ol type="1">
+<li>Wykonaj cały DO i wskaż komunikaty w Messages.</li>
+<li>Wyjaśnij := oraz domyślną wartość niezainicjalizowanej zmiennej.</li>
+<li>Porównaj brak rekordu z rekordem zawierającym NULL na podstawie FOUND.</li>
+<li>Pokaż samodzielny raport z zadania 15 i uzasadnij wynik.</li>
+</ol>
+</section>
+<section id="gdy-coś-nie-działa" class="level2">
+<h2 class="anchored" data-anchor-id="gdy-coś-nie-działa">Gdy coś nie działa</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Objaw</th>
+<th>Co sprawdzić</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Nie widzę wartości po DO</td>
+<td>RAISE NOTICE odczytaj w Messages; DO nie tworzy tabeli wynikowej.</td>
+</tr>
+<tr class="even">
+<td>Błąd przy DECLARE lub zmiennej</td>
+<td>Wykonaj cały blok, nie samo wnętrze.</td>
+</tr>
+<tr class="odd">
+<td>Błąd tuż po BEGIN</td>
+<td>W PL/pgSQL po BEGIN nie ma średnika; po END jest średnik.</td>
+</tr>
+<tr class="even">
+<td>Brak schematu proc_lab</td>
+<td>Sprawdź bazę połączenia i przygotowanie danych z labu 5.</td>
+</tr>
+<tr class="odd">
+<td>Transakcja jest przerwana</td>
+<td>Wykonaj osobno ROLLBACK; po celowym błędzie w jawnej transakcji.</td>
+</tr>
+<tr class="even">
+<td>Komunikaty mają inne brzmienie</td>
+<td>Porównaj znaczenie oraz kod SQLSTATE; lokalizacja serwera może zmieniać tekst.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="dokumentacja" class="level2">
+<h2 class="anchored" data-anchor-id="dokumentacja">Dokumentacja</h2>
+<p><a href="https://www.postgresql.org/docs/16/plpgsql-structure.html">Struktura bloków</a>, <a href="https://www.postgresql.org/docs/16/plpgsql-declarations.html">deklaracje</a> i <a href="https://www.postgresql.org/docs/16/plpgsql-statements.html">SELECT INTO oraz FOUND</a>.</p>
+</section>
+<section id="potwierdzenie-zaliczenia" class="level2">
+<h2 class="anchored" data-anchor-id="potwierdzenie-zaliczenia">Potwierdzenie zaliczenia</h2>
+<p>Pokaż prowadzącemu swój plik <code>.sql</code> i wyjaśnij wskazane wyniki. Dopiero po <strong>ustnym zaliczeniu całego laboratorium 5</strong> zapisz potwierdzenie. Nie zgłaszamy oddzielnych zadań do sprawdzenia. Wybierz swoją dotychczasową grupę; datę i czas zapisze serwer. Ponowna próba dla tego samego e-maila i laboratorium nie tworzy drugiego wpisu.</p>
+<div id="lab-confirmation" data-lab="lab05" data-endpoint="https://sebastianzajac.pl/rsod-quiz/lab-progress.php" style="padding:20px;border:1px solid #ccd8e4;border-radius:8px">
+<form>
+<p><label>E-mail WAT: <input name="email" type="email" autocomplete="email" maxlength="254" required=""></label></p>
+<p><label>Grupa: <select name="group" required=""><option value="">Wybierz grupę</option><option value="1">Grupa 1</option><option value="2">Grupa 2</option><option value="3">Grupa 3</option></select></label></p>
+<p><label><input type="checkbox" required=""> Prowadzący ustnie zaliczył mi całe laboratorium 5.</label></p>
+<button type="submit">Prowadzący zaliczył laboratorium 5 — zapisz potwierdzenie</button>
+</form><p role="status" aria-live="polite"></p></div>
+<script src="assets/js/lab-confirmation.js"></script>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Skopiowano!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Skopiowano!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/sebkaz-teaching\.github\.io\/rsod2026");
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Przewijany kod","output":"Przewijane wyjście"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Copyright 2026, Sebastian Zając</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
