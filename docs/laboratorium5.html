@@ -201,6 +201,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">Laboratorium 7 — PL/pgSQL: funkcje i obsługa wyjątków</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./laboratorium8.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Laboratorium 8 — projekt bazy i diagram ERD w pgAdmin</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./laboratorium9.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Laboratorium 9 — projekt integrujący SQL i PL/pgSQL</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./laboratorium10.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Laboratorium 10 — podsumowanie i test końcowy</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -606,7 +624,7 @@ CourseQuiz.mount(document.getElementById('course-quiz'), {
 <li>Zaznaczaj <strong>cały blok</strong> od <code>DO $$</code> do końcowego <code>$$;</code> i używaj przycisku wykonania w Query Tool. Samo zaznaczenie wnętrza bloku nie wystarczy.</li>
 <li>Komunikaty <code>RAISE NOTICE</code> odczytuj w <strong>Messages</strong>. Wyniki zwykłego <code>SELECT</code> oraz wywołań funkcji przez <code>SELECT</code> znajdziesz w <strong>Data Output</strong>.</li>
 <li>W ustawieniach Query Tool pozostaw <strong>Auto commit</strong> włączone. Wyjątkiem są wyraźnie oznaczone testy <code>BEGIN; ... ROLLBACK;</code>, które wykonujesz w całości.</li>
-<li>Rozwijane kontrole pokazują oczekiwany rezultat wersji początkowej. Po zmianie parametrów samodzielnie przewiduj nowy wynik. Komunikaty systemowe zależą od wersji i języka serwera; sprawdzaj sens i SQLSTATE, nie tylko dokładny tekst błędu.</li>
+<li>Rozwijane kontrole przy zadaniach 1–6 oddzielają wynik przykładu od wyniku Twojej modyfikacji. W pozostałych zadaniach dotyczą wersji początkowej. Po zmianie parametrów samodzielnie przewiduj nowy wynik. Komunikaty systemowe zależą od wersji i języka serwera; sprawdzaj sens i SQLSTATE, nie tylko dokładny tekst błędu.</li>
 </ul>
 <p>Po celowym błędzie wykonuj następny przykład osobno. Jeśli sesja zgłasza <code>current transaction is aborted</code>, wykonaj <code>ROLLBACK;</code>, a następnie ponów właściwe zadanie. Nie używaj tej instrukcji w środku niedokończonego przykładu.</p>
 <p>Pobierz <a href="assets/sql/rsod-lab567/05_start.sql">plik z przykładami na start</a> — zawiera tylko przykłady prowadzone, nie komplet rozwiązań. Uruchamiaj wybrany przykład, nie cały plik jednocześnie. Własne rozwiązania zapisuj w osobnym pliku.</p>
@@ -618,99 +636,218 @@ CourseQuiz.mount(document.getElementById('course-quiz'), {
 <p>W <code>DO $$ ... $$;</code> delimitery <code>$$</code> otaczają tekst programu. <code>DECLARE</code> jest opcjonalną sekcją deklaracji; po nim występują <code>BEGIN</code>, instrukcje i <code>END;</code>. <strong>Nie dodawaj średnika tuż po proceduralnym BEGIN.</strong> Średniki kończą deklaracje oraz instrukcje. <code>DO</code> nie tworzy trwałej funkcji; wykonuje blok jednorazowo.</p>
 <p>Proceduralne <code>BEGIN ... END</code> grupuje instrukcje programu. SQL-owe <code>BEGIN;</code> rozpoczyna transakcję. Na tym etapie prawie wszystkie bloki tylko czytają dane lub obliczają wartości lokalne; nie zatrzymują się, aby pytać użytkownika o dane. Parametry ćwiczenia zmieniasz w kodzie przed kolejnym uruchomieniem.</p>
 </section>
-<section id="zadanie-1.-wykonaj-pierwszy-blok-do" class="level3">
-<h3 class="anchored" data-anchor-id="zadanie-1.-wykonaj-pierwszy-blok-do">Zadanie 1. Wykonaj pierwszy blok DO</h3>
-<p>Wykonaj cały przykład, od DO do końcowego średnika. Otwórz Messages i odszukaj komunikat. Następnie zmień jego tekst i wykonaj ponownie. Do kontroli zachowaj wersję początkową.</p>
+<section id="zadanie-1.-zmień-pierwszy-komunikat" class="level3">
+<h3 class="anchored" data-anchor-id="zadanie-1.-zmień-pierwszy-komunikat">Zadanie 1. Zmień pierwszy komunikat</h3>
+<ol type="1">
+<li>Wykonaj cały przykład, od <code>DO $$</code> do końcowego <code>$$;</code>.</li>
+<li>W zakładce <strong>Messages</strong> odszukaj komunikat <code>Hello from PostgreSQL</code>.</li>
+<li>W kopii bloku <strong>samodzielnie zmień tylko tekst w apostrofach</strong>, tak aby program wypisał dokładnie <code>Hello, World</code>.</li>
+<li>Zaznacz cały zmieniony blok i wykonaj go ponownie. Zapisz swoją wersję w pliku.</li>
+</ol>
 <p><strong>Przykład na start:</strong></p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>DO $$</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    RAISE NOTICE <span class="st">'Hello from PostgreSQL'</span>;</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="cf">END</span>;</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>$$;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>Wskazówka:</strong> Nie zaznaczaj tylko RAISE NOTICE. Zewnętrzny SQL wysyła do serwera cały blok jako jedną instrukcję.</p>
+<p><strong>Wskazówka:</strong> Zewnętrzny SQL wysyła do serwera cały blok jako jedną instrukcję. Zmiana komunikatu nie wymaga jeszcze deklarowania zmiennych.</p>
 <details>
 <summary>
 Wynik kontrolny — rozwiń po samodzielnej próbie
 </summary>
-<p><strong>Messages — komunikaty programu:</strong></p>
+<p><strong>Po uruchomieniu przykładu — Messages:</strong></p>
 <pre class="text"><code>Hello from PostgreSQL</code></pre>
+<p><strong>Po Twojej zmianie — Messages:</strong></p>
+<pre class="text"><code>Hello, World</code></pre>
 </details>
 </section>
-<section id="zadanie-2.-zadeklaruj-zmienną" class="level3">
-<h3 class="anchored" data-anchor-id="zadanie-2.-zadeklaruj-zmienną">Zadanie 2. Zadeklaruj zmienną</h3>
-<p>Uruchom przykład z DECLARE. Zmień v_name na własny krótki tekst i sprawdź komunikat. Nazwa zmiennej pozostaje taka sama, zmienia się jej wartość.</p>
+<section id="zadanie-2.-dodaj-jednostkę-do-powitania" class="level3">
+<h3 class="anchored" data-anchor-id="zadanie-2.-dodaj-jednostkę-do-powitania">Zadanie 2. Dodaj jednostkę do powitania</h3>
+<ol type="1">
+<li>Wykonaj przykład z jedną zmienną <code>v_name</code>.</li>
+<li>W sekcji <code>DECLARE</code> dopisz <strong>drugą zmienną</strong>: nazwij ją <code>v_unit</code>, nadaj jej typ <code>text</code> i wartość początkową <code>'WAT'</code>.</li>
+<li>Rozbuduj komunikat tak, aby powitał studenta z podanej jednostki: <code>Hello, Student from unit WAT</code>. Nazwa studenta ma pochodzić z <code>v_name</code>, a jednostka z <code>v_unit</code> — nie wpisuj całego gotowego powitania jako jednego tekstu.</li>
+<li>Uruchom program. Następnie zmień <strong>tylko wartość zmiennej <code>v_unit</code></strong>, np. na <code>'Unit B'</code>, i sprawdź, czy powitanie się zmieniło.</li>
+</ol>
 <p><strong>Przykład na start:</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>DO $$</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">DECLARE</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    v_name text <span class="op">:=</span> <span class="st">'Student'</span>;</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    RAISE NOTICE <span class="st">'Hello, %'</span>, v_name;</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="cf">END</span>;</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>$$;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>DO $$</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">DECLARE</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    v_name text <span class="op">:=</span> <span class="st">'Student'</span>;</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    RAISE NOTICE <span class="st">'Hello, %'</span>, v_name;</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="cf">END</span>;</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>$$;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Wskazówka:</strong> Każdy znak <code>%</code> w tekście <code>RAISE NOTICE</code> jest miejscem na jedną wartość. Gdy masz dwa takie miejsca, podaj po tekście dwie zmienne, oddzielone przecinkiem, w kolejności odpowiadającej tym miejscom.</p>
 <details>
 <summary>
 Wynik kontrolny — rozwiń po samodzielnej próbie
 </summary>
-<p><strong>Messages — komunikaty programu:</strong></p>
+<p><strong>Przykład z jedną zmienną:</strong></p>
 <pre class="text"><code>Hello, Student</code></pre>
+<p><strong>Twoja wersja z dwiema zmiennymi:</strong></p>
+<pre class="text"><code>Hello, Student from unit WAT</code></pre>
+<p>Po zmianie wyłącznie jednostki:</p>
+<pre class="text"><code>Hello, Student from unit Unit B</code></pre>
 </details>
 </section>
-<section id="zadanie-3.-zmień-wartość-przez-przypisanie" class="level3">
-<h3 class="anchored" data-anchor-id="zadanie-3.-zmień-wartość-przez-przypisanie">Zadanie 3. Zmień wartość przez przypisanie</h3>
-<p>Zadeklaruj v_quantity typu integer z wartością 3. Wypisz ją, dodaj 2 przez := i wypisz ponownie. Użyj dwóch komunikatów o formacie podanym w kontroli.</p>
-<p><strong>Wskazówka:</strong> Przypisanie zmienia zmienną tylko w bieżącym wykonaniu bloku. Ponowne uruchomienie zaczyna od 3.</p>
+<section id="zadanie-3.-zwiększ-wartość-zmiennej-krok-po-kroku" class="level3">
+<h3 class="anchored" data-anchor-id="zadanie-3.-zwiększ-wartość-zmiennej-krok-po-kroku">Zadanie 3. Zwiększ wartość zmiennej krok po kroku</h3>
+<p>Tym razem obserwujemy <strong>jedną zmienną przed zmianą i po zmianie</strong>.</p>
+<ol type="1">
+<li>Uruchom szkielet poniżej. Zmienna <code>v_quantity</code> ma na początku wartość <code>3</code>. Pierwszy komunikat pokaże <code>Before: 3</code>.</li>
+<li>W miejscu komentarza <code>TODO</code> dopisz instrukcję, która <strong>zwiększy obecną wartość <code>v_quantity</code> o <code>2</code></strong>. Użyj przypisania <code>:=</code>.</li>
+<li>Dopisz drugi <code>RAISE NOTICE</code>, który wypisze <code>After:</code> oraz nową wartość tej samej zmiennej. Nie wpisuj liczby <code>5</code> bezpośrednio do komunikatu.</li>
+<li>Wykonaj cały blok. Oczekuj przejścia <strong>3 → 5</strong>.</li>
+<li>Zmień wartość początkową w <code>DECLARE</code> z <code>3</code> na <code>10</code>. Resztę kodu pozostaw bez zmian. Ponowne wykonanie powinno pokazać <strong>10 → 12</strong>.</li>
+</ol>
+<p><strong>Przykład na start:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>DO $$</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="kw">DECLARE</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    v_quantity <span class="dt">integer</span> <span class="op">:=</span> <span class="dv">3</span>;</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    RAISE NOTICE <span class="st">'Before: %'</span>, v_quantity;</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">-- </span><span class="al">TODO</span><span class="co">: Increase v_quantity by 2 and print the new value.</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="cf">END</span>;</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>$$;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Jak czytać przypisanie:</strong> w zapisie <code>zmienna := wyrażenie;</code> najpierw obliczana jest prawa strona, a dopiero potem wynik zastępuje starą wartość zmiennej. Schemat zwiększenia to <code>zmienna := zmienna + przyrost;</code> — podstaw właściwe nazwy oraz przyrost. Przy każdym nowym uruchomieniu bloku inicjalizacja z <code>DECLARE</code> odbywa się ponownie; wynik poprzedniego uruchomienia nie jest pamiętany.</p>
 <details>
 <summary>
 Wynik kontrolny — rozwiń po samodzielnej próbie
 </summary>
-<p><strong>Messages — komunikaty programu:</strong></p>
+<p><strong>Po uzupełnieniu szkieletu, dla wartości początkowej 3:</strong></p>
 <pre class="text"><code>Before: 3
 After: 5</code></pre>
+<p><strong>Po zmianie wartości początkowej na 10:</strong></p>
+<pre class="text"><code>Before: 10
+After: 12</code></pre>
 </details>
 </section>
-<section id="zadanie-4.-połącz-typy-i-wartości" class="level3">
-<h3 class="anchored" data-anchor-id="zadanie-4.-połącz-typy-i-wartości">Zadanie 4. Połącz typy i wartości</h3>
-<p>Uruchom blok, a następnie zastąp nazwy i liczby własnymi wartościami. Wskaż text, integer, numeric i boolean. Zwróć uwagę, że literał logiczny true nie wymaga apostrofów.</p>
+<section id="zadanie-4.-zmień-dane-różnych-typów" class="level3">
+<h3 class="anchored" data-anchor-id="zadanie-4.-zmień-dane-różnych-typów">Zadanie 4. Zmień dane różnych typów</h3>
+<ol type="1">
+<li><p>Uruchom przykład i wskaż cztery typy: <code>text</code>, <code>integer</code>, <code>numeric</code>, <code>boolean</code>.</p></li>
+<li><p>W kopii bloku zmień deklaracje tak, aby opisywały inny produkt:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Zmienna</th>
+<th>Nowa wartość</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>v_name</code></td>
+<td><code>'Mouse'</code></td>
+</tr>
+<tr class="even">
+<td><code>v_quantity</code></td>
+<td><code>0</code></td>
+</tr>
+<tr class="odd">
+<td><code>v_price</code></td>
+<td><code>50.00</code></td>
+</tr>
+<tr class="even">
+<td><code>v_available</code></td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table></li>
+<li><p>Pozostaw instrukcję wypisywania bez zmian i uruchom program ponownie.</p></li>
+<li><p>Wyjaśnij, dlaczego tekst ma apostrofy, a liczba i <code>false</code> ich nie wymagają.</p></li>
+</ol>
 <p><strong>Przykład na start:</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>DO $$</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">DECLARE</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    v_name text <span class="op">:=</span> <span class="st">'Keyboard'</span>;</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    v_quantity <span class="dt">integer</span> <span class="op">:=</span> <span class="dv">2</span>;</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    v_price <span class="dt">numeric</span>(<span class="dv">10</span>,<span class="dv">2</span>) <span class="op">:=</span> <span class="fl">100.00</span>;</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    v_available <span class="dt">boolean</span> <span class="op">:=</span> <span class="kw">true</span>;</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    RAISE NOTICE <span class="st">'Product: %, quantity: %, price: %, available: %'</span>,</span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>        v_name, v_quantity, v_price, v_available;</span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="cf">END</span>;</span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>$$;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>DO $$</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="kw">DECLARE</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    v_name text <span class="op">:=</span> <span class="st">'Keyboard'</span>;</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    v_quantity <span class="dt">integer</span> <span class="op">:=</span> <span class="dv">2</span>;</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    v_price <span class="dt">numeric</span>(<span class="dv">10</span>,<span class="dv">2</span>) <span class="op">:=</span> <span class="fl">100.00</span>;</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    v_available <span class="dt">boolean</span> <span class="op">:=</span> <span class="kw">true</span>;</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    RAISE NOTICE <span class="st">'Product: %, quantity: %, price: %, available: %'</span>,</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>        v_name, v_quantity, v_price, v_available;</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="cf">END</span>;</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>$$;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
 <details>
 <summary>
 Wynik kontrolny — rozwiń po samodzielnej próbie
 </summary>
-<p><strong>Messages — komunikaty programu:</strong></p>
+<p><strong>Przykład początkowy:</strong></p>
 <pre class="text"><code>Product: Keyboard, quantity: 2, price: 100.00, available: t</code></pre>
+<p><strong>Po samodzielnej zmianie czterech wartości:</strong></p>
+<pre class="text"><code>Product: Mouse, quantity: 0, price: 50.00, available: f</code></pre>
+<p>W komunikatach PostgreSQL <code>t</code> i <code>f</code> oznaczają odpowiednio <code>true</code> i <code>false</code>.</p>
 </details>
 </section>
-<section id="zadanie-5.-oblicz-wartość-pozycji" class="level3">
-<h3 class="anchored" data-anchor-id="zadanie-5.-oblicz-wartość-pozycji">Zadanie 5. Oblicz wartość pozycji</h3>
-<p>Zadeklaruj cenę 100.00 i ilość 3. Przypisz ich iloczyn do v_total typu numeric(10,2). Wypisz wynik. Zmień ilość na 5 i przewidź nowy wynik przed wykonaniem.</p>
+<section id="zadanie-5.-oblicz-samodzielnie-pole-i-obwód-koła" class="level3">
+<h3 class="anchored" data-anchor-id="zadanie-5.-oblicz-samodzielnie-pole-i-obwód-koła">Zadanie 5. Oblicz samodzielnie pole i obwód koła</h3>
+<p>Przykład pokazuje zapis obliczenia w zmiennej. Najpierw go uruchom, a następnie napisz <strong>osobny blok</strong> dla koła.</p>
+<p><strong>Przykład na start:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>DO $$</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="kw">DECLARE</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    v_price <span class="dt">numeric</span>(<span class="dv">10</span>,<span class="dv">2</span>) <span class="op">:=</span> <span class="fl">100.00</span>;</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    v_quantity <span class="dt">integer</span> <span class="op">:=</span> <span class="dv">3</span>;</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    v_total <span class="dt">numeric</span>(<span class="dv">10</span>,<span class="dv">2</span>);</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    v_total <span class="op">:=</span> v_price <span class="op">*</span> v_quantity;</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    RAISE NOTICE <span class="st">'Line total: %'</span>, v_total;</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="cf">END</span>;</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>$$;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Twoje zadanie:</strong></p>
+<ol type="1">
+<li>Przyjmij promień <strong>r = 3</strong> oraz przybliżenie <strong>π = 3.14</strong>.</li>
+<li>Najpierw oblicz na kartce lub kalkulatorze <strong>pole P = πr²</strong> i <strong>obwód O = 2πr</strong>.</li>
+<li>Zadeklaruj <code>v_radius</code> typu <code>numeric</code> z wartością <code>3</code> oraz dwie zmienne na wyniki: <code>v_area</code> i <code>v_circumference</code>, obie typu <code>numeric(10,2)</code>.</li>
+<li>W <code>BEGIN</code> oblicz pole i obwód, przypisując wyniki przez <code>:=</code>. Kwadrat promienia możesz zapisać jako mnożenie promienia przez siebie.</li>
+<li>Jednym komunikatem wypisz promień, pole i obwód. Wyniki mają pochodzić ze zmiennych, nie z przepisanych liczb z kalkulatora.</li>
+<li>Porównaj program z ręcznym obliczeniem. Następnie zmień tylko promień na <strong>5</strong> i powtórz porównanie.</li>
+</ol>
+<p><strong>Wskazówka:</strong> Na razie wpisz <code>3.14</code> w wyrażeniach. Nie używaj <code>pi()</code>, aby wynik programu i rachunek ręczny korzystały z tego samego przybliżenia. W następnym zadaniu poznasz stałą, która pozwala nazwać niezmienny parametr. Ten sam algorytm będzie można później zamknąć w funkcji przyjmującej promień.</p>
 <details>
 <summary>
 Wynik kontrolny — rozwiń po samodzielnej próbie
 </summary>
-<p><strong>Messages — komunikaty programu:</strong></p>
+<p><strong>Przykład mnożenia ceny przez ilość:</strong></p>
 <pre class="text"><code>Line total: 300.00</code></pre>
+<p><strong>Twój blok dla promienia 3:</strong></p>
+<pre class="text"><code>Radius: 3, area: 28.26, circumference: 18.84</code></pre>
+<p><strong>Po zmianie promienia na 5:</strong></p>
+<pre class="text"><code>Radius: 5, area: 78.50, circumference: 31.40</code></pre>
+<p>Przy tym samym przybliżeniu π wartości powinny zgadzać się z rachunkiem ręcznym.</p>
 </details>
 </section>
-<section id="zadanie-6.-użyj-stałej-do-obliczenia-brutto" class="level3">
-<h3 class="anchored" data-anchor-id="zadanie-6.-użyj-stałej-do-obliczenia-brutto">Zadanie 6. Użyj stałej do obliczenia brutto</h3>
-<p>Zadeklaruj v_vat CONSTANT numeric := 0.23 i kwotę netto 100.00. Oblicz brutto jako netto * (1 + v_vat), z wynikiem numeric(10,2). Nie próbuj aktualizować stałej.</p>
+<section id="zadanie-6.-sprawdź-co-wolno-zmieniać-w-stałej" class="level3">
+<h3 class="anchored" data-anchor-id="zadanie-6.-sprawdź-co-wolno-zmieniać-w-stałej">Zadanie 6. Sprawdź, co wolno zmieniać w stałej</h3>
+<p>Rozróżnimy <strong>zmianę kodu przed uruchomieniem</strong> i <strong>przypisanie podczas wykonania</strong>.</p>
+<ol type="1">
+<li>Uruchom przykład ze stałą <code>v_vat</code> równą <code>0.23</code>. Sprawdź brutto dla netto 100.</li>
+<li>Zmień wartość początkową stałej <strong>w deklaracji</strong> z <code>0.23</code> na <code>0.08</code>. Wykonaj ponownie cały blok i sprawdź wynik. To nowy przebieg programu, z inną wartością ustaloną na początku.</li>
+<li>Przywróć w deklaracji <code>0.23</code>. Następnie w części programu, <strong>tuż po <code>BEGIN</code></strong>, dopisz próbne przypisanie <code>v_vat := 0.08;</code>.</li>
+<li>Zaznacz i wykonaj <strong>tylko ten blok</strong>, nie cały plik z zadaniami. Odczytaj komunikat w <strong>Messages</strong>. Czy otrzymasz nową kwotę brutto, czy błąd?</li>
+<li>Usuń własne próbne przypisanie, pozostawiając deklarację <code>CONSTANT</code>. Uruchom ponownie i sprawdź, że poprawna wersja znowu działa.</li>
+</ol>
+<p><strong>Przykład na start:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>DO $$</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="kw">DECLARE</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    v_vat <span class="kw">CONSTANT</span> <span class="dt">numeric</span> <span class="op">:=</span> <span class="fl">0.23</span>;</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    v_net <span class="dt">numeric</span>(<span class="dv">10</span>,<span class="dv">2</span>) <span class="op">:=</span> <span class="fl">100.00</span>;</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    v_gross <span class="dt">numeric</span>(<span class="dv">10</span>,<span class="dv">2</span>);</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    v_gross <span class="op">:=</span> v_net <span class="op">*</span> (<span class="dv">1</span> <span class="op">+</span> v_vat);</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>    RAISE NOTICE <span class="st">'Gross: %'</span>, v_gross;</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a><span class="cf">END</span>;</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>$$;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
 <details>
 <summary>
 Wynik kontrolny — rozwiń po samodzielnej próbie
 </summary>
-<p><strong>Messages — komunikaty programu:</strong></p>
+<p><strong>Deklaracja z 0.23:</strong></p>
 <pre class="text"><code>Gross: 123.00</code></pre>
+<p><strong>Po zmianie deklaracji na 0.08 i ponownym uruchomieniu:</strong></p>
+<pre class="text"><code>Gross: 108.00</code></pre>
+<p><strong>Przypisanie do stałej w części BEGIN:</strong> oczekiwany błąd SQLSTATE <code>22005</code>. W angielskiej wersji komunikatu znajdziesz:</p>
+<pre class="text"><code>variable "v_vat" is declared CONSTANT</code></pre>
+<p>PostgreSQL odrzuca tę instrukcję podczas sprawdzania bloku, <strong>przed wykonaniem jego instrukcji</strong>. Nie dostaniesz nowej kwoty brutto. To nie jest dodany przez Ciebie <code>RAISE EXCEPTION</code>; serwer sam wykrywa niedozwolone przypisanie. Nie próbuj na tym etapie przechwytywać go sekcją EXCEPTION w tym samym bloku. Jeżeli sesja została w jawnej przerwanej transakcji, wykonaj osobno <code>ROLLBACK;</code>.</p>
 </details>
 </section>
 <section id="zadanie-7.-zobacz-domyślne-null" class="level3">
@@ -734,16 +871,16 @@ With fallback: 1</code></pre>
 <h3 class="anchored" data-anchor-id="zadanie-8.-odczytaj-cenę-do-zmiennej">Zadanie 8. Odczytaj cenę do zmiennej</h3>
 <p>Wykonaj przykład SELECT INTO dla produktu 2. Wskaż kolumnę źródłową, zmienną docelową i warunek wyboru. Nie jest to tworzenie nowej tabeli.</p>
 <p><strong>Przykład na start:</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>DO $$</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="kw">DECLARE</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    v_price <span class="dt">numeric</span>(<span class="dv">10</span>,<span class="dv">2</span>);</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">SELECT</span> p.price <span class="kw">INTO</span> v_price</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">FROM</span> proc_lab.products <span class="kw">AS</span> p</span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">WHERE</span> p.product_id <span class="op">=</span> <span class="dv">2</span>;</span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    RAISE NOTICE <span class="st">'Monitor price: %'</span>, v_price;</span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="cf">END</span>;</span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>$$;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>DO $$</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="kw">DECLARE</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    v_price <span class="dt">numeric</span>(<span class="dv">10</span>,<span class="dv">2</span>);</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">SELECT</span> p.price <span class="kw">INTO</span> v_price</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">FROM</span> proc_lab.products <span class="kw">AS</span> p</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">WHERE</span> p.product_id <span class="op">=</span> <span class="dv">2</span>;</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>    RAISE NOTICE <span class="st">'Monitor price: %'</span>, v_price;</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a><span class="cf">END</span>;</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>$$;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
 <details>
 <summary>
 Wynik kontrolny — rozwiń po samodzielnej próbie
@@ -778,16 +915,16 @@ Wynik kontrolny — rozwiń po samodzielnej próbie
 <h3 class="anchored" data-anchor-id="zadanie-11.-zapisz-wynik-agregacji">Zadanie 11. Zapisz wynik agregacji</h3>
 <p>Zapisz COUNT(*) w zmiennej bigint i SUM(stock) w drugiej zmiennej bigint. Wypisz liczbę produktów oraz łączny stan. Zwróć uwagę, że wynik COUNT ma typ bigint.</p>
 <p><strong>Przykład na start:</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>DO $$</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="kw">DECLARE</span></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    v_count bigint;</span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    v_total_stock bigint;</span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span></span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">SELECT</span> <span class="fu">COUNT</span>(<span class="op">*</span>), <span class="fu">SUM</span>(p.stock) <span class="kw">INTO</span> v_count, v_total_stock</span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">FROM</span> proc_lab.products <span class="kw">AS</span> p;</span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    RAISE NOTICE <span class="st">'Products: %, total stock: %'</span>, v_count, v_total_stock;</span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="cf">END</span>;</span>
-<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>$$;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>DO $$</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="kw">DECLARE</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>    v_count bigint;</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>    v_total_stock bigint;</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">SELECT</span> <span class="fu">COUNT</span>(<span class="op">*</span>), <span class="fu">SUM</span>(p.stock) <span class="kw">INTO</span> v_count, v_total_stock</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">FROM</span> proc_lab.products <span class="kw">AS</span> p;</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>    RAISE NOTICE <span class="st">'Products: %, total stock: %'</span>, v_count, v_total_stock;</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a><span class="cf">END</span>;</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>$$;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
 <details>
 <summary>
 Wynik kontrolny — rozwiń po samodzielnej próbie
@@ -816,16 +953,16 @@ Wynik kontrolny — rozwiń po samodzielnej próbie
 <h3 class="anchored" data-anchor-id="zadanie-13.-sprawdź-brak-rekordu-i-found">Zadanie 13. Sprawdź brak rekordu i FOUND</h3>
 <p>Uruchom SELECT INTO szukający id 999. Zapisz FOUND do v_found bezpośrednio po SELECT, przed innymi zapytaniami, i wypisz wynik oraz cenę. Wyjaśnij brak błędu przy zwykłym INTO.</p>
 <p><strong>Przykład na start:</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>DO $$</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="kw">DECLARE</span></span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    v_price <span class="dt">numeric</span>(<span class="dv">10</span>,<span class="dv">2</span>) <span class="op">:=</span> <span class="dv">123</span>;</span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    v_found <span class="dt">boolean</span>;</span>
-<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span></span>
-<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">SELECT</span> p.price <span class="kw">INTO</span> v_price <span class="kw">FROM</span> proc_lab.products <span class="kw">AS</span> p <span class="kw">WHERE</span> p.product_id <span class="op">=</span> <span class="dv">999</span>;</span>
-<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    v_found <span class="op">:=</span> FOUND;</span>
-<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>    RAISE NOTICE <span class="st">'Found: %, price: %'</span>, v_found, v_price;</span>
-<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a><span class="cf">END</span>;</span>
-<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>$$;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>DO $$</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="kw">DECLARE</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>    v_price <span class="dt">numeric</span>(<span class="dv">10</span>,<span class="dv">2</span>) <span class="op">:=</span> <span class="dv">123</span>;</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>    v_found <span class="dt">boolean</span>;</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a><span class="cf">BEGIN</span></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">SELECT</span> p.price <span class="kw">INTO</span> v_price <span class="kw">FROM</span> proc_lab.products <span class="kw">AS</span> p <span class="kw">WHERE</span> p.product_id <span class="op">=</span> <span class="dv">999</span>;</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>    v_found <span class="op">:=</span> FOUND;</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>    RAISE NOTICE <span class="st">'Found: %, price: %'</span>, v_found, v_price;</span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a><span class="cf">END</span>;</span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>$$;</span></code></pre></div><button title="Kopiuj do schowka" class="code-copy-button"><i class="bi"></i></button></div>
 <details>
 <summary>
 Wynik kontrolny — rozwiń po samodzielnej próbie

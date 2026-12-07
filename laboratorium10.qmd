@@ -1,0 +1,254 @@
+---
+title: "Laboratorium 10 — podsumowanie i test końcowy"
+lang: pl
+---
+
+Sprawdzamy umiejętność samodzielnego połączenia SQL z PL/pgSQL na **nowym
+przykładzie: szkoleniach i zapisach uczestników**. Znasz potrzebne konstrukcje
+z laboratoriów 1–9, ale reguła zadania nie jest kopią poprzedniej funkcji.
+
+## Przygotowanie — wszystko na początku
+
+1. Pobierz [00_setup.sql](assets/sql/rsod-final/00_setup.sql) oraz [01_check.sql](assets/sql/rsod-final/01_check.sql).
+2. W pgAdmin na Windowsie otwórz Query Tool we własnej bazie, np. `rsod_final_album`.
+3. Wykonaj `00_setup.sql` raz. Powstanie niezależny schemat **final_lab**, trzy tabele i dane.
+4. Wykonaj `01_check.sql`: oczekuj **5 szkoleń, 6 osób i 9 zapisów**.
+5. Jeśli schemat już istnieje i dane są inne, utwórz nową własną bazę zamiast usuwać wcześniejszą pracę. Po błędzie w otwartej transakcji wykonaj osobno `ROLLBACK;`.
+
+Nie zakładamy obecności danych ani funkcji z poprzednich zajęć. Nie używamy
+Dockera. Jeśli nie możesz się połączyć, w `services.msc` sprawdź stan usługi
+PostgreSQL, a następnie połączenie z serwerem w pgAdmin.
+
+Zachowaj własny plik `lab10_album.sql`. **Kod najpierw uruchom i sprawdź w pgAdmin,
+a potem wklej do odpowiednich pól na dole strony.** Formularz go nie wykonuje.
+
+## Plan — 90 minut
+
+| Czas | Praca |
+|---|---|
+| 0–15 min | Wspólne podsumowanie |
+| 15–30 min | Osiem pytań zamkniętych |
+| 30–80 min | Samodzielne zadania SQL, PL/pgSQL i próby |
+| 80–90 min | Kontrola danych, kopia pracy i wysłanie całości |
+
+## Powtórzenie przed rozpoczęciem testu
+
+Wspólnie przypomnijcie: PK/FK/UNIQUE/CHECK i NULL; WHERE i HAVING; COUNT(*)
+i COUNT(kolumna); INNER/LEFT/RIGHT JOIN i iloczyn kartezjański; podzapytanie;
+DECLARE, IF, pętlę, INTO STRICT, RETURN, RAISE EXCEPTION i ROLLBACK.
+Dla każdego pojęcia jedna osoba podaje zastosowanie, druga — typową pomyłkę.
+Ta część nie jest punktowana. Część indywidualną rozpocznij na sygnał prowadzącego.
+
+Podczas części indywidualnej pracuj samodzielnie. Możesz korzystać z własnych
+notatek, materiałów kursu i dokumentacji PostgreSQL. Nie korzystaj z cudzych
+rozwiązań ani generatorów kodu. Nie podglądaj klucza odpowiedzi w repozytorium.
+
+## Dane i znaczenie kolumn
+
+| Tabela | Ważne kolumny |
+|---|---|
+| `final_lab.trainings` | training_id, training_name, capacity, price_per_person |
+| `final_lab.participants` | participant_id, participant_name |
+| `final_lab.enrollments` | enrollment_id, training_id, participant_id, status |
+
+`capacity` to łączna liczba miejsc; `price_per_person` to cena za osobę.
+Tylko status **'active'** zajmuje miejsce. Status **'cancelled'** nie zajmuje miejsca.
+W zestawie celowo są szkolenia pełne, bez zapisów oraz z samymi anulowaniami.
+Nie traktuj liczby wszystkich zapisów jako liczby zajętych miejsc.
+
+## Zadanie A — raport wolnych miejsc (8 pkt)
+
+Napisz **jedno zapytanie SELECT**, które:
+
+1. Oblicza dla każdego szkolenia liczbę aktywnych zapisów i wolnych miejsc.
+2. Uwzględnia szkolenia bez zapisów i z samymi anulowanymi zapisami.
+3. Zostawia tylko szkolenia z co najmniej jednym wolnym miejscem.
+4. Zwraca kolumny **training_id, training_name, active_count, free_places** w tej kolejności.
+5. Sortuje rosnąco po training_id.
+
+Możesz użyć JOIN, podzapytania albo innego poprawnego sposobu poznanego na zajęciach.
+Nie wpisuj na sztywno liczby zajętych miejsc ani identyfikatorów szkoleń.
+
+**Kontrola dla danych startowych:** szkolenia 1, 3, 4, 5; wolne miejsca
+odpowiednio **4, 3, 1, 2**. Szkolenie 2 jest pełne i nie pojawia się w wyniku.
+Te wartości służą do kontroli, a nie do wpisania ich do treści SELECT.
+
+## Zadanie B — funkcja wyceniająca grupę (10 pkt)
+
+Utwórz funkcję:
+
+```sql
+-- Required signature; implement the function body yourself.
+-- final_lab.quote_booking(p_training_id integer, p_people integer) RETURNS numeric
+```
+
+Wymagania, w podanej kolejności:
+
+1. Jeśli którykolwiek argument jest NULL albo p_people ≤ 0, zgłoś wyjątek o SQLSTATE **22023**.
+2. Pobierz pojemność i cenę wskazanego szkolenia. Nieistniejące szkolenie ma zgłosić **P0002 (NO_DATA_FOUND)**.
+3. Policz tylko aktywne zapisy. Jeśli liczba żądanych miejsc przekracza liczbę wolnych, zgłoś **22023**.
+4. Cena bazowa to price_per_person × p_people. Gdy p_people ≥ 3, zastosuj **10% rabatu do całej kwoty**. Dla 1 lub 2 osób nie ma rabatu.
+5. Zwróć kwotę zaokrągloną do dwóch miejsc dziesiętnych przez RETURN; używaj numeric.
+
+Funkcja **tylko wycenia**: nie dodaje zapisów, nie zmienia pojemności i nie zapisuje
+płatności. Dostępność dotyczy stanu w chwili obliczenia, nie jest rezerwacją miejsc.
+Nie wymagamy obsługi jednoczesnych rezerwacji. Nie przechwytuj wszystkich błędów
+przez WHEN OTHERS i nie zamieniaj ich na cenę 0.
+
+**Dwie kontrole działania:**
+
+```sql
+SELECT final_lab.quote_booking(1, 2); -- Expected: 240.00
+SELECT final_lab.quote_booking(1, 3); -- Expected: 324.00
+```
+
+Nie są to wszystkie próby potrzebne do oceny. Rozwiązanie ma działać także po
+zmianie cen, liczby zapisów i pojemności — nie może opierać się na stałych wynikach.
+
+## Zadanie C — własne próby i uzasadnienie (4 pkt)
+
+Przygotuj **co najmniej cztery wywołania** swojej funkcji, obejmujące:
+
+- poprawną wycenę; sprawdź także granicę rabatu (2 kontra 3 osoby),
+- nieistniejące szkolenie,
+- zerową liczbę osób,
+- zbyt mało wolnych miejsc.
+
+Przy każdej próbie dopisz komentarz: oczekiwany wynik lub SQLSTATE,
+rzeczywisty rezultat i krótki wniosek. Próby zakończone błędem wykonuj osobno.
+Dodatkowo w 2–3 zdaniach wyjaśnij, jak Twoje zadanie A zachowuje szkolenia bez
+aktywnych zapisów i dlaczego kod B nie zużywa miejsc. Możesz dołączyć próby NULL,
+ujemnej liczby osób i dokładnie ostatnich wolnych miejsc.
+
+Na końcu `01_check.sql` nadal ma pokazywać **5 / 6 / 9**.
+Do pola prób nie wklejaj wyłącznie komunikatu „działa” — potrzebny jest kod i wyniki.
+
+## Jak oceniamy — maksymalnie 30 pkt
+
+| Część | Punkty | Kryteria |
+|---|---|---|
+| Pytania zamknięte | 8 | po 1 pkt; wynik oblicza serwer |
+| A — SQL | 8 | poprawna liczba aktywnych 3; zachowanie pustych i anulowanych 2; filtr wolnych 2; kolumny i porządek 1 |
+| B — PL/pgSQL | 10 | sygnatura i RETURN 1; walidacja argumentów 2; pobranie danych i brak szkolenia 2; dostępność 2; cena, rabat i zaokrąglenie 3 |
+| C — próby i wyjaśnienie | 4 | poprawna wycena i granica rabatu 1; trzy wymagane błędy z oczekiwaniami 1; rzeczywiste wyniki 1; uzasadnienie 1 |
+
+**Prowadzący ręcznie ocenia 22 pkt za kod i próby.** Wynik pytań zamkniętych
+nie jest oceną całego testu. Zapis pracy nie oznacza zaliczenia laboratorium.
+
+## Formularz oddania całej pracy
+
+Odpowiedz na osiem pytań i uzupełnij trzy pola kodu. Jedno wysłanie zapisuje
+całość razem z grupą i czasem. Po otrzymaniu potwierdzenia możesz wysłać poprawioną
+wersję — poprzednia pozostaje w historii dla prowadzącego. Nie wysyłamy każdego
+zadania osobno. Formularz przechowuje szkic w tej karcie przeglądarki; pobierz
+własną kopię przed zamknięciem karty i opuszczeniem stanowiska.
+
+```{=html}
+<link rel="stylesheet" href="assets/final-exam.css">
+<div id="rsod-final-exam" class="rsod-exam" data-endpoint="https://sebastianzajac.pl/rsod-quiz/exam-submit.php">
+<noscript>Włącz JavaScript, aby odpowiedzieć na pytania i wysłać pracę. Kod zachowaj również we własnym pliku.</noscript>
+<form>
+<div class="exam-identity">
+<label>E-mail WAT<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
+<label>Grupa<select name="group" required><option value="">Wybierz grupę</option><option value="1">Grupa 1</option><option value="2">Grupa 2</option><option value="3">Grupa 3</option></select></label>
+</div>
+<h3>Pytania zamknięte — 8 pkt</h3>
+<p class="exam-hint">W każdym pytaniu zaznacz jedną odpowiedź. Kolejność odpowiedzi może się zmieniać.</p>
+<div data-questions></div>
+<label class="exam-code-label" for="exam-sql">A — pełne zapytanie SQL (8 pkt)</label>
+<textarea id="exam-sql" name="sql_code" maxlength="12000" spellcheck="false" autocapitalize="off" required aria-describedby="exam-code-help"></textarea>
+<label class="exam-code-label" for="exam-plpgsql">B — pełna definicja CREATE OR REPLACE FUNCTION (10 pkt)</label>
+<textarea id="exam-plpgsql" name="plpgsql_code" maxlength="12000" spellcheck="false" autocapitalize="off" required aria-describedby="exam-code-help"></textarea>
+<label class="exam-code-label" for="exam-tests">C — wywołania, oczekiwania, wyniki i wyjaśnienie (4 pkt)</label>
+<textarea id="exam-tests" name="test_code" maxlength="12000" spellcheck="false" required aria-describedby="exam-code-help"></textarea>
+<p id="exam-code-help" class="exam-hint">Do 12 000 znaków w każdym polu. Wklej kod wcześniej sprawdzony w pgAdmin. Kod oceni prowadzący.</p>
+<button type="button" data-download>Pobierz kopię pracy</button>
+<button type="submit">Wyślij cały test i kod do oceny</button>
+</form><p role="status" aria-live="polite"></p>
+</div>
+<script src="assets/js/final-exam.js"></script>
+<script>
+FinalExam.mount('rsod-final-exam', [
+  {
+    "id": "q1",
+    "prompt": "Które ograniczenie chroni istnienie osoby wskazanej w wypożyczeniu?",
+    "choices": {
+      "A": "UNIQUE na nazwisku osoby.",
+      "B": "FOREIGN KEY do klucza osoby.",
+      "C": "ORDER BY identyfikatora osoby.",
+      "D": "CHECK sprawdzający wyłącznie, czy identyfikator jest dodatni."
+    }
+  },
+  {
+    "id": "q2",
+    "prompt": "Chcesz zostawić tylko grupy, których suma kwot przekracza 500. Gdzie umieścisz warunek na SUM?",
+    "choices": {
+      "A": "Wyłącznie w ORDER BY.",
+      "B": "W WHERE po GROUP BY.",
+      "C": "W definicji klucza obcego.",
+      "D": "W HAVING po GROUP BY."
+    }
+  },
+  {
+    "id": "q3",
+    "prompt": "Po LEFT JOIN osoba bez wypożyczeń daje jeden wiersz z NULL w loan_id. Co zwróci COUNT(loan_id) dla tej osoby?",
+    "choices": {
+      "A": "0.",
+      "B": "1.",
+      "C": "NULL.",
+      "D": "Błąd zapytania."
+    }
+  },
+  {
+    "id": "q4",
+    "prompt": "Chcesz zachować wszystkie osoby i dołączyć tylko ich aktywne wypożyczenia. Gdzie umieścisz warunek aktywności przy LEFT JOIN?",
+    "choices": {
+      "A": "W WHERE — każda postać takiego warunku zawsze zachowa wszystkie osoby.",
+      "B": "W ORDER BY zamiast warunku połączenia.",
+      "C": "W ON, razem z dopasowaniem kluczy.",
+      "D": "W HAVING bez GROUP BY."
+    }
+  },
+  {
+    "id": "q5",
+    "prompt": "Ile wierszy da CROSS JOIN tabel zawierających odpowiednio 4 i 5 wierszy?",
+    "choices": {
+      "A": "9.",
+      "B": "20.",
+      "C": "5.",
+      "D": "Tyle, ile jest pasujących kluczy obcych."
+    }
+  },
+  {
+    "id": "q6",
+    "prompt": "Co zrobi SELECT ... INTO STRICT, gdy zapytanie nie znajdzie żadnego wiersza?",
+    "choices": {
+      "A": "Zgłosi NO_DATA_FOUND.",
+      "B": "Zawsze przypisze zero i zakończy się sukcesem.",
+      "C": "Utworzy brakujący wiersz.",
+      "D": "Zwróci tabelę w Data Output bez błędu."
+    }
+  },
+  {
+    "id": "q7",
+    "prompt": "Która instrukcja przekazuje wynik funkcji RETURNS numeric do wywołującego SELECT?",
+    "choices": {
+      "A": "RAISE NOTICE.",
+      "B": "COMMIT.",
+      "C": "DECLARE.",
+      "D": "RETURN."
+    }
+  },
+  {
+    "id": "q8",
+    "prompt": "W ciele bloku próbujesz ponownie przypisać wartość do zmiennej zadeklarowanej CONSTANT. Co się stanie?",
+    "choices": {
+      "A": "Stała zmieni wartość tylko do końca transakcji.",
+      "B": "Nowa wartość zostanie zignorowana bez komunikatu.",
+      "C": "PostgreSQL odrzuci przypisanie do stałej.",
+      "D": "Automatycznie powstanie nowa zmienna o tej samej nazwie."
+    }
+  }
+]);
+</script>
+```

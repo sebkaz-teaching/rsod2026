@@ -36,6 +36,15 @@ function rsod_config(): array
         $config['answer_keys']['rsod2026']['lab05-start'] = $key;
     }
 
+    // Final exam choices are scored separately from the manually reviewed code.
+    if (!isset($config['answer_keys']['rsod2026']['final-lab10'])) {
+        $key = [];
+        foreach (['B', 'D', 'A', 'C', 'B', 'A', 'D', 'C'] as $index => $answer) {
+            $key['q' . ($index + 1)] = ['correct' => $answer, 'points' => 1];
+        }
+        $config['answer_keys']['rsod2026']['final-lab10'] = $key;
+    }
+
     return $config;
 }
 

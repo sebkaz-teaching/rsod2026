@@ -1,0 +1,226 @@
+---
+title: "Laboratorium 8 — projekt bazy i diagram ERD w pgAdmin"
+lang: pl
+---
+
+Od opisu wypożyczalni przejdziemy do diagramu, tabel i sprawdzenia ograniczeń.
+**Cel:** umieć wyjaśnić relację 1:N i sprawdzić, czy rzeczywiście chroni ją baza.
+
+## Przygotowanie — wszystkie pliki na ten blok
+
+1. Pobierz [08_workspace.sql](assets/sql/rsod-lab89/08_workspace.sql): tworzy pusty schemat `rental_design`.
+2. Pobierz [08_seed.sql](assets/sql/rsod-lab89/08_seed.sql): dane, które wgrasz **dopiero po utworzeniu tabel** w zadaniu 8.
+3. Pobierz [08_check.sql](assets/sql/rsod-lab89/08_check.sql): kontrola gotowej bazy.
+4. Utwórz własną bazę, np. `rsod_lab8_album`, i wykonaj tylko `08_workspace.sql`.
+
+Nie zakładamy, że na komputerze zostały dane z laboratoriów 1–7.
+
+Pracujemy na **Windowsie, w zainstalowanych PostgreSQL i pgAdmin**. Bez Dockera.
+W razie braku połączenia sprawdź w `services.msc`, czy usługa PostgreSQL ma stan
+„Uruchomiono”; następnie połącz się z serwerem w pgAdmin. Okno pgAdmin i usługa
+PostgreSQL to dwa różne elementy — samo otwarcie programu nie uruchamia bazy.
+
+Zapisuj własny kod w `labNN_numer_albumu.sql`, z komentarzami `-- Task 01` itd.
+Skrypty przygotowawcze otwieraj w **Query Tool → Open File**, wykonuj w całości.
+Sprawdź nazwę bazy na karcie połączenia. Jeśli schemat już istnieje, uruchom
+plik kontrolny i porównaj dane; przy różnicach utwórz nową, własną bazę przez
+**Databases → Create → Database** i wykonaj przygotowanie tam. Nie usuwaj
+schematów z poprzednich zajęć. Po przerwanym skrypcie z `BEGIN` wykonaj osobno
+`ROLLBACK;`, zanim zaczniesz ponownie. Własne funkcje wykonuj w całości,
+a ich wywołania przez `SELECT` osobno. Wyniki są w **Data Output**, komunikaty
+`RAISE NOTICE` w **Messages**.
+
+## Plan — 90 minut
+
+| Czas | Praca |
+|---|---|
+| 0–15 min | Powtórzenie i opis modelu — zadania 1–2 |
+| 15–40 min | Projekt w ERD — zadania 3–6 |
+| 40–75 min | SQL, dane i próby ograniczeń — zadania 7–12 |
+| 75–90 min | Raport i omówienie — zadania 13–14 |
+
+Zadania 1–14 tworzą ścieżkę podstawową; 15–16 są dla osób pracujących szybciej.
+
+## Model wypożyczalni
+
+Jedna osoba może wypożyczać wiele egzemplarzy sprzętu w różnych terminach.
+Każdy wiersz `equipment` opisuje **jeden fizyczny egzemplarz**, z unikalnym
+numerem seryjnym. Wiersz `loans` opisuje jedno wypożyczenie jednego egzemplarza
+przez jedną osobę. Sprzęt może wystąpić wielokrotnie w historii wypożyczeń.
+`returned_date = NULL` oznacza wypożyczenie jeszcze niezakończone.
+
+| Tabela | Kolumny i wymagania |
+|---|---|
+| `members` | `member_id integer` PK; `member_name text` NOT NULL |
+| `equipment` | `equipment_id integer` PK; `equipment_name text` NOT NULL; `serial_no text` NOT NULL i UNIQUE; `daily_fee numeric(10,2)` NOT NULL i CHECK ≥ 0 |
+| `loans` | `loan_id integer` PK; `member_id integer` NOT NULL i FK; `equipment_id integer` NOT NULL i FK; `start_date date` NOT NULL; `due_date date` NOT NULL; `returned_date date` dopuszcza NULL |
+
+Daty: `due_date >= start_date` oraz `returned_date IS NULL OR returned_date >= start_date`.
+Nie używamy automatycznego numerowania: identyfikatory podaje plik z danymi.
+
+## Zadania
+
+### Zadanie 1. Sześć pytań na rozgrzewkę
+
+Bez uruchamiania kodu odpowiedz w swoim pliku, w komentarzach:
+
+1. Czy PK może mieć NULL albo duplikat?
+2. Czy FK wymusza unikalność wartości w tabeli odwołującej się?
+3. Jak odróżnisz brak zwrotu od konkretnej daty zwrotu?
+4. Dlaczego jedna osoba nie powinna być kopiowana do każdej pozycji historii?
+5. Ile wierszy da iloczyn kartezjański 4 osób i 5 egzemplarzy?
+6. Czy zapisanie pliku z diagramem tworzy już tabele w PostgreSQL?
+
+Porównaj odpowiedzi z sąsiadem i omówcie je z prowadzącym. Potem sprawdź pytanie
+5 przez SQL, gdy będą już dane; nie wysyłamy osobnego testu z tego bloku.
+
+### Zadanie 2. Najpierw kartka
+
+Narysuj trzy prostokąty. Zaznacz klucze główne i dwa klucze obce.
+Dorysuj `members 1 — N loans` i `equipment 1 — N loans`. Wyjaśnij,
+dlaczego między osobami a egzemplarzami występuje historycznie relacja N:M,
+a `loans` jest jej tabelą pośrednią z dodatkowymi datami.
+
+### Zadanie 3. Otwórz ERD Tool
+
+1. Zaznacz własną bazę w drzewie pgAdmin i wybierz **Tools → ERD Tool**.
+2. Najedź na ikony: podpowiedzi pokażą m.in. **Add table**, **1-M**, **Generate SQL** i **Save**.
+3. Zapisz diagram jako `lab8_album.pgerd` przez **Save / Save As**.
+
+Nazwy i położenie ikon zależą od wersji. Jeśli ERD Tool nie jest dostępny,
+wykonaj ten sam projekt przez **Schemas → rental_design → Tables → Create → Table**,
+potem obejrzyj wygenerowany SQL w oknie tabeli. Nadal wykonaj wszystkie próby ograniczeń.
+
+### Zadanie 4. Dodaj osoby i egzemplarze
+
+Kliknij **Add table**. W oknie tabeli ustaw schemat `rental_design` i nazwę
+`members`. W zakładce kolumn dodaj pola z tabeli wymagań, ustaw PK i NOT NULL.
+Analogicznie utwórz na diagramie `equipment`. Dla `numeric` ustaw precyzję 10
+oraz skalę 2 (lub wpisz `numeric(10,2)`, jeśli interfejs tak przyjmuje typ).
+Dodaj unikalność `serial_no`, jeśli okno udostępnia to ustawienie.
+
+**Kontrola:** dwie tabele na diagramie, bez kopiowania nazwiska do sprzętu.
+
+### Zadanie 5. Dodaj historię wypożyczeń
+
+Dodaj `loans` i wszystkie sześć kolumn. Tylko `returned_date` może być pusta.
+Nie ustawiaj UNIQUE na `member_id` ani `equipment_id`: zablokowałoby to historię.
+
+### Zadanie 6. Połącz prawdziwe klucze
+
+1. Zaznacz **`loans`**, wybierz **1-M**. Zaznaczona tabela jest stroną „wiele”, czyli tabelą odwołującą się.
+2. W oknie relacji wskaż tabelę referencjonowaną `rental_design.members` i mapowanie `loans.member_id → members.member_id`.
+3. Powtórz dla `loans.equipment_id → equipment.equipment_id`.
+4. Sprawdź, czy nie powstały dodatkowe, niepotrzebne kolumny. Popraw mapowanie istniejących kolumn.
+5. Ustaw tabele tak, aby dwa połączenia były czytelne, i zapisz diagram.
+
+Sam układ prostokątów nie jest dowodem działania FK — sprawdzimy go błędnymi danymi.
+
+### Zadanie 7. Od diagramu do bazy
+
+Kliknij **Generate SQL**, bez opcji **With DROP Table**. Otworzy się Query Tool.
+Przejrzyj kod: właściwy schemat, trzy PK i dwa FK, brak niezamierzonego `DROP`.
+Zapisz ten kod do swojego pliku i wykonaj, tworząc tabele.
+
+Dodaj brakujące UNIQUE i CHECK przez właściwości tabeli (**Constraints**) albo
+przez `ALTER TABLE`. Przykład jednej reguły:
+
+```sql
+ALTER TABLE rental_design.equipment
+    ADD CONSTRAINT equipment_fee_nonnegative CHECK (daily_fee >= 0);
+```
+
+Przez analogię dopisz **samodzielnie** dwie reguły dotyczące dat. Jeśli UNIQUE
+nie powstał w ERD, dodaj go na `serial_no`. Nie dodawaj ponownie już istniejących
+ograniczeń. Odśwież drzewo tabel i obejrzyj **Constraints** każdej z nich.
+
+### Zadanie 8. Wgraj dane i sprawdź efekt
+
+Teraz wykonaj `08_seed.sql`, następnie `08_check.sql`.
+Oczekujemy **4 osób, 5 egzemplarzy i 5 wypożyczeń**. W `loans` trzy wiersze mają
+NULL w `returned_date`. Nie wykonuj pliku z INSERT drugi raz.
+
+### Zadanie 9. Czy numer seryjny jest unikalny?
+
+Spróbuj dodać sprzęt o nowym ID 99, lecz z `serial_no = 'CAM-01'`.
+Wszystkie pozostałe wymagane dane podaj poprawnie. Oczekuj błędu UNIQUE
+(SQLSTATE `23505`), a nie nowego wiersza. Odczytaj nazwę ograniczenia w Messages.
+Zmień numer na nowy, ale cenę na `-1`: teraz powinien zadziałać CHECK (`23514`).
+Każdą próbę uruchamiaj osobno, bez `BEGIN`; błędne instrukcje nie zapisują danych.
+
+### Zadanie 10. Sprawdź klucz obcy
+
+Spróbuj wstawić wypożyczenie o ID 999 dla osoby 999, sprzętu 1 i poprawnych dat.
+Oczekuj `23503`. Powtórz z osobą 1, lecz sprzętem 999. Który FK działa tym razem?
+Wyjaśnij, dlaczego samo pole typu integer nie chroniłoby takiego powiązania.
+
+### Zadanie 11. Sprawdź daty i NULL
+
+Przy poprawnych ID osoby i sprzętu spróbuj ustawić termin wcześniejszy niż
+początek (`23514`). Osobno spróbuj daty zwrotu wcześniejszej niż początek (`23514`).
+Następnie w transakcji dodaj poprawne wypożyczenie ID 999 z NULL jako datą zwrotu,
+obejrzyj je i zakończ **ROLLBACK**, aby dane bazowe się nie zmieniły.
+Wyjaśnij, dlaczego brak zwrotu jest dozwolony, a brak początku nie.
+
+### Zadanie 12. Czy można usunąć osobę z historią?
+
+Wykonaj osobno `DELETE FROM rental_design.members WHERE member_id = 1;`.
+Przy domyślnym FK oczekuj `23503`. Nie zmieniaj reguły na CASCADE.
+Wyjaśnij, jakie informacje stracilibyśmy przy automatycznym usunięciu historii.
+
+### Zadanie 13. Diagram rzeczywiście utworzonej bazy
+
+W drzewie kliknij prawym przyciskiem schemat `rental_design` i wybierz
+**ERD For Schema**, jeśli ta opcja jest dostępna. Alternatywnie przeciągnij tabele
+z drzewa do nowego ERD. Porównaj z projektem i sprawdź dwa FK we właściwościach.
+Zapisz także obraz diagramu przez **Download image**.
+
+### Zadanie 14. Mały raport i obrona projektu
+
+Napisz zapytanie łączące trzy tabele i pokazujące: ID wypożyczenia, osobę,
+nazwę sprzętu, początek, termin i datę zwrotu. Posortuj po ID wypożyczenia.
+Powinno powstać **5 wierszy**. Drugim zapytaniem policz `members CROSS JOIN equipment`:
+**20 wierszy**, czyli wszystkie możliwe pary, a nie rzeczywistą historię.
+Pokaż prowadzącemu diagram, SQL i jedną próbę odrzuconą przez FK.
+
+### Zadanie 15. Rozszerzenie: reguła, której jeszcze nie mamy
+
+Czy nasze PK i FK zabraniają dwóch aktywnych wypożyczeń tego samego sprzętu?
+Przewidź wynik i sprawdź go na poprawnym wierszu ID 999 wewnątrz `BEGIN; ... ROLLBACK;`.
+Zapisz wniosek: FK pilnuje istnienia egzemplarza, ale nie jego dostępności.
+Nie projektujemy tu jeszcze pełnej obsługi rezerwacji i współbieżności.
+
+### Zadanie 16. Rozszerzenie: jeden opis kontra wiele egzemplarzy
+
+Zaproponuj czwartą tabelę `equipment_types`, gdy pięć kamer ma ten sam opis,
+ale różne numery seryjne. Zaznacz nowy FK i wyjaśnij, co przestaje się powtarzać.
+Nie zmieniaj wspólnego zestawu danych — wystarczy drugi diagram.
+
+## Co zachować
+
+Plik diagramu, jego obraz, własny plik SQL i wyniki prób ograniczeń.
+Na końcu `08_check.sql` nadal ma pokazywać **4 / 5 / 5**.
+
+## Dokumentacja
+
+[pgAdmin — ERD Tool](https://www.pgadmin.org/docs/pgadmin4/latest/erd_tool.html)
+opisuje generowanie SQL i kierunek połączenia 1-M.
+
+## Potwierdzenie zaliczenia
+
+Pokaż prowadzącemu swój plik `.sql` i wyjaśnij wskazane wyniki. Dopiero po
+**ustnym zaliczeniu całego laboratorium 8** zapisz potwierdzenie. Nie zgłaszamy
+oddzielnych zadań do sprawdzenia. Wybierz swoją dotychczasową grupę; datę i czas
+zapisze serwer. Ponowna próba dla tego samego e-maila i laboratorium nie tworzy
+drugiego wpisu.
+
+```{=html}
+<div id="lab-confirmation" data-lab="lab08" data-endpoint="https://sebastianzajac.pl/rsod-quiz/lab-progress.php" style="padding:20px;border:1px solid #ccd8e4;border-radius:8px">
+<form>
+<p><label>E-mail WAT: <input name="email" type="email" autocomplete="email" maxlength="254" required></label></p>
+<p><label>Grupa: <select name="group" required><option value="">Wybierz grupę</option><option value="1">Grupa 1</option><option value="2">Grupa 2</option><option value="3">Grupa 3</option></select></label></p>
+<p><label><input type="checkbox" required> Prowadzący ustnie zaliczył mi całe laboratorium 8.</label></p>
+<button type="submit">Prowadzący zaliczył laboratorium 8 — zapisz potwierdzenie</button>
+</form><p role="status" aria-live="polite"></p></div>
+<script src="assets/js/lab-confirmation.js"></script>
+```

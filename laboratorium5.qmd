@@ -273,8 +273,9 @@ sklepu, ale jest niezależny od danych poprzedniego bloku.
   oraz wywołań funkcji przez `SELECT` znajdziesz w **Data Output**.
 - W ustawieniach Query Tool pozostaw **Auto commit** włączone. Wyjątkiem są
   wyraźnie oznaczone testy `BEGIN; ... ROLLBACK;`, które wykonujesz w całości.
-- Rozwijane kontrole pokazują oczekiwany rezultat wersji początkowej. Po zmianie
-  parametrów samodzielnie przewiduj nowy wynik. Komunikaty systemowe zależą od
+- Rozwijane kontrole przy zadaniach 1–6 oddzielają wynik przykładu od wyniku
+  Twojej modyfikacji. W pozostałych zadaniach dotyczą wersji początkowej.
+  Po zmianie parametrów samodzielnie przewiduj nowy wynik. Komunikaty systemowe zależą od
   wersji i języka serwera; sprawdzaj sens i SQLSTATE, nie tylko dokładny tekst błędu.
 
 Po celowym błędzie wykonuj następny przykład osobno. Jeśli sesja zgłasza
@@ -299,9 +300,13 @@ rozpoczyna transakcję. Na tym etapie prawie wszystkie bloki tylko czytają dane
 lub obliczają wartości lokalne; nie zatrzymują się, aby pytać użytkownika o dane.
 Parametry ćwiczenia zmieniasz w kodzie przed kolejnym uruchomieniem.
 
-### Zadanie 1. Wykonaj pierwszy blok DO
+### Zadanie 1. Zmień pierwszy komunikat
 
-Wykonaj cały przykład, od DO do końcowego średnika. Otwórz Messages i odszukaj komunikat. Następnie zmień jego tekst i wykonaj ponownie. Do kontroli zachowaj wersję początkową.
+1. Wykonaj cały przykład, od `DO $$` do końcowego `$$;`.
+2. W zakładce **Messages** odszukaj komunikat `Hello from PostgreSQL`.
+3. W kopii bloku **samodzielnie zmień tylko tekst w apostrofach**, tak aby
+   program wypisał dokładnie `Hello, World`.
+4. Zaznacz cały zmieniony blok i wykonaj go ponownie. Zapisz swoją wersję w pliku.
 
 **Przykład na start:**
 
@@ -313,23 +318,36 @@ END;
 $$;
 ```
 
-**Wskazówka:** Nie zaznaczaj tylko RAISE NOTICE. Zewnętrzny SQL wysyła do serwera cały blok jako jedną instrukcję.
+**Wskazówka:** Zewnętrzny SQL wysyła do serwera cały blok jako jedną instrukcję.
+Zmiana komunikatu nie wymaga jeszcze deklarowania zmiennych.
 
 <details>
 <summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
 
-**Messages — komunikaty programu:**
+**Po uruchomieniu przykładu — Messages:**
 
 ```text
 Hello from PostgreSQL
 ```
 
+**Po Twojej zmianie — Messages:**
+
+```text
+Hello, World
+```
 
 </details>
 
-### Zadanie 2. Zadeklaruj zmienną
+### Zadanie 2. Dodaj jednostkę do powitania
 
-Uruchom przykład z DECLARE. Zmień v_name na własny krótki tekst i sprawdź komunikat. Nazwa zmiennej pozostaje taka sama, zmienia się jej wartość.
+1. Wykonaj przykład z jedną zmienną `v_name`.
+2. W sekcji `DECLARE` dopisz **drugą zmienną**: nazwij ją `v_unit`, nadaj jej
+   typ `text` i wartość początkową `'WAT'`.
+3. Rozbuduj komunikat tak, aby powitał studenta z podanej jednostki:
+   `Hello, Student from unit WAT`. Nazwa studenta ma pochodzić z `v_name`,
+   a jednostka z `v_unit` — nie wpisuj całego gotowego powitania jako jednego tekstu.
+4. Uruchom program. Następnie zmień **tylko wartość zmiennej `v_unit`**,
+   np. na `'Unit B'`, i sprawdź, czy powitanie się zmieniło.
 
 **Przykład na start:**
 
@@ -343,40 +361,99 @@ END;
 $$;
 ```
 
+**Wskazówka:** Każdy znak `%` w tekście `RAISE NOTICE` jest miejscem na jedną
+wartość. Gdy masz dwa takie miejsca, podaj po tekście dwie zmienne,
+oddzielone przecinkiem, w kolejności odpowiadającej tym miejscom.
+
 <details>
 <summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
 
-**Messages — komunikaty programu:**
+**Przykład z jedną zmienną:**
 
 ```text
 Hello, Student
 ```
 
+**Twoja wersja z dwiema zmiennymi:**
+
+```text
+Hello, Student from unit WAT
+```
+
+Po zmianie wyłącznie jednostki:
+
+```text
+Hello, Student from unit Unit B
+```
 
 </details>
 
-### Zadanie 3. Zmień wartość przez przypisanie
+### Zadanie 3. Zwiększ wartość zmiennej krok po kroku
 
-Zadeklaruj v_quantity typu integer z wartością 3. Wypisz ją, dodaj 2 przez := i wypisz ponownie. Użyj dwóch komunikatów o formacie podanym w kontroli.
+Tym razem obserwujemy **jedną zmienną przed zmianą i po zmianie**.
 
-**Wskazówka:** Przypisanie zmienia zmienną tylko w bieżącym wykonaniu bloku. Ponowne uruchomienie zaczyna od 3.
+1. Uruchom szkielet poniżej. Zmienna `v_quantity` ma na początku wartość `3`.
+   Pierwszy komunikat pokaże `Before: 3`.
+2. W miejscu komentarza `TODO` dopisz instrukcję, która **zwiększy obecną
+   wartość `v_quantity` o `2`**. Użyj przypisania `:=`.
+3. Dopisz drugi `RAISE NOTICE`, który wypisze `After: ` oraz nową wartość
+   tej samej zmiennej. Nie wpisuj liczby `5` bezpośrednio do komunikatu.
+4. Wykonaj cały blok. Oczekuj przejścia **3 → 5**.
+5. Zmień wartość początkową w `DECLARE` z `3` na `10`. Resztę kodu pozostaw
+   bez zmian. Ponowne wykonanie powinno pokazać **10 → 12**.
+
+**Przykład na start:**
+
+```sql
+DO $$
+DECLARE
+    v_quantity integer := 3;
+BEGIN
+    RAISE NOTICE 'Before: %', v_quantity;
+    -- TODO: Increase v_quantity by 2 and print the new value.
+END;
+$$;
+```
+
+**Jak czytać przypisanie:** w zapisie `zmienna := wyrażenie;` najpierw obliczana
+jest prawa strona, a dopiero potem wynik zastępuje starą wartość zmiennej.
+Schemat zwiększenia to `zmienna := zmienna + przyrost;` — podstaw właściwe nazwy
+oraz przyrost. Przy każdym nowym uruchomieniu bloku inicjalizacja z `DECLARE`
+odbywa się ponownie; wynik poprzedniego uruchomienia nie jest pamiętany.
 
 <details>
 <summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
 
-**Messages — komunikaty programu:**
+**Po uzupełnieniu szkieletu, dla wartości początkowej 3:**
 
 ```text
 Before: 3
 After: 5
 ```
 
+**Po zmianie wartości początkowej na 10:**
+
+```text
+Before: 10
+After: 12
+```
 
 </details>
 
-### Zadanie 4. Połącz typy i wartości
+### Zadanie 4. Zmień dane różnych typów
 
-Uruchom blok, a następnie zastąp nazwy i liczby własnymi wartościami. Wskaż text, integer, numeric i boolean. Zwróć uwagę, że literał logiczny true nie wymaga apostrofów.
+1. Uruchom przykład i wskaż cztery typy: `text`, `integer`, `numeric`, `boolean`.
+2. W kopii bloku zmień deklaracje tak, aby opisywały inny produkt:
+
+   | Zmienna | Nowa wartość |
+   |---|---|
+   | `v_name` | `'Mouse'` |
+   | `v_quantity` | `0` |
+   | `v_price` | `50.00` |
+   | `v_available` | `false` |
+
+3. Pozostaw instrukcję wypisywania bez zmian i uruchom program ponownie.
+4. Wyjaśnij, dlaczego tekst ma apostrofy, a liczba i `false` ich nie wymagają.
 
 **Przykład na start:**
 
@@ -397,44 +474,142 @@ $$;
 <details>
 <summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
 
-**Messages — komunikaty programu:**
+**Przykład początkowy:**
 
 ```text
 Product: Keyboard, quantity: 2, price: 100.00, available: t
 ```
 
+**Po samodzielnej zmianie czterech wartości:**
+
+```text
+Product: Mouse, quantity: 0, price: 50.00, available: f
+```
+
+W komunikatach PostgreSQL `t` i `f` oznaczają odpowiednio `true` i `false`.
 
 </details>
 
-### Zadanie 5. Oblicz wartość pozycji
+### Zadanie 5. Oblicz samodzielnie pole i obwód koła
 
-Zadeklaruj cenę 100.00 i ilość 3. Przypisz ich iloczyn do v_total typu numeric(10,2). Wypisz wynik. Zmień ilość na 5 i przewidź nowy wynik przed wykonaniem.
+Przykład pokazuje zapis obliczenia w zmiennej. Najpierw go uruchom,
+a następnie napisz **osobny blok** dla koła.
+
+**Przykład na start:**
+
+```sql
+DO $$
+DECLARE
+    v_price numeric(10,2) := 100.00;
+    v_quantity integer := 3;
+    v_total numeric(10,2);
+BEGIN
+    v_total := v_price * v_quantity;
+    RAISE NOTICE 'Line total: %', v_total;
+END;
+$$;
+```
+
+**Twoje zadanie:**
+
+1. Przyjmij promień **r = 3** oraz przybliżenie **π = 3.14**.
+2. Najpierw oblicz na kartce lub kalkulatorze **pole P = πr²** i **obwód O = 2πr**.
+3. Zadeklaruj `v_radius` typu `numeric` z wartością `3` oraz dwie zmienne
+   na wyniki: `v_area` i `v_circumference`, obie typu `numeric(10,2)`.
+4. W `BEGIN` oblicz pole i obwód, przypisując wyniki przez `:=`.
+   Kwadrat promienia możesz zapisać jako mnożenie promienia przez siebie.
+5. Jednym komunikatem wypisz promień, pole i obwód. Wyniki mają pochodzić
+   ze zmiennych, nie z przepisanych liczb z kalkulatora.
+6. Porównaj program z ręcznym obliczeniem. Następnie zmień tylko promień
+   na **5** i powtórz porównanie.
+
+**Wskazówka:** Na razie wpisz `3.14` w wyrażeniach. Nie używaj `pi()`, aby
+wynik programu i rachunek ręczny korzystały z tego samego przybliżenia.
+W następnym zadaniu poznasz stałą, która pozwala nazwać niezmienny parametr.
+Ten sam algorytm będzie można później zamknąć w funkcji przyjmującej promień.
 
 <details>
 <summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
 
-**Messages — komunikaty programu:**
+**Przykład mnożenia ceny przez ilość:**
 
 ```text
 Line total: 300.00
 ```
 
+**Twój blok dla promienia 3:**
+
+```text
+Radius: 3, area: 28.26, circumference: 18.84
+```
+
+**Po zmianie promienia na 5:**
+
+```text
+Radius: 5, area: 78.50, circumference: 31.40
+```
+
+Przy tym samym przybliżeniu π wartości powinny zgadzać się z rachunkiem ręcznym.
 
 </details>
 
-### Zadanie 6. Użyj stałej do obliczenia brutto
+### Zadanie 6. Sprawdź, co wolno zmieniać w stałej
 
-Zadeklaruj v_vat CONSTANT numeric := 0.23 i kwotę netto 100.00. Oblicz brutto jako netto * (1 + v_vat), z wynikiem numeric(10,2). Nie próbuj aktualizować stałej.
+Rozróżnimy **zmianę kodu przed uruchomieniem** i **przypisanie podczas wykonania**.
+
+1. Uruchom przykład ze stałą `v_vat` równą `0.23`. Sprawdź brutto dla netto 100.
+2. Zmień wartość początkową stałej **w deklaracji** z `0.23` na `0.08`.
+   Wykonaj ponownie cały blok i sprawdź wynik. To nowy przebieg programu,
+   z inną wartością ustaloną na początku.
+3. Przywróć w deklaracji `0.23`. Następnie w części programu, **tuż po `BEGIN`**,
+   dopisz próbne przypisanie `v_vat := 0.08;`.
+4. Zaznacz i wykonaj **tylko ten blok**, nie cały plik z zadaniami.
+   Odczytaj komunikat w **Messages**. Czy otrzymasz nową kwotę brutto, czy błąd?
+5. Usuń własne próbne przypisanie, pozostawiając deklarację `CONSTANT`.
+   Uruchom ponownie i sprawdź, że poprawna wersja znowu działa.
+
+**Przykład na start:**
+
+```sql
+DO $$
+DECLARE
+    v_vat CONSTANT numeric := 0.23;
+    v_net numeric(10,2) := 100.00;
+    v_gross numeric(10,2);
+BEGIN
+    v_gross := v_net * (1 + v_vat);
+    RAISE NOTICE 'Gross: %', v_gross;
+END;
+$$;
+```
 
 <details>
 <summary>Wynik kontrolny — rozwiń po samodzielnej próbie</summary>
 
-**Messages — komunikaty programu:**
+**Deklaracja z 0.23:**
 
 ```text
 Gross: 123.00
 ```
 
+**Po zmianie deklaracji na 0.08 i ponownym uruchomieniu:**
+
+```text
+Gross: 108.00
+```
+
+**Przypisanie do stałej w części BEGIN:** oczekiwany błąd SQLSTATE `22005`.
+W angielskiej wersji komunikatu znajdziesz:
+
+```text
+variable "v_vat" is declared CONSTANT
+```
+
+PostgreSQL odrzuca tę instrukcję podczas sprawdzania bloku, **przed wykonaniem
+jego instrukcji**. Nie dostaniesz nowej kwoty brutto. To nie jest dodany przez
+Ciebie `RAISE EXCEPTION`; serwer sam wykrywa niedozwolone przypisanie.
+Nie próbuj na tym etapie przechwytywać go sekcją EXCEPTION w tym samym bloku.
+Jeżeli sesja została w jawnej przerwanej transakcji, wykonaj osobno `ROLLBACK;`.
 
 </details>
 

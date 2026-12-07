@@ -201,6 +201,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">Laboratorium 7 — PL/pgSQL: funkcje i obsługa wyjątków</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./laboratorium8.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Laboratorium 8 — projekt bazy i diagram ERD w pgAdmin</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./laboratorium9.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Laboratorium 9 — projekt integrujący SQL i PL/pgSQL</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./laboratorium10.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Laboratorium 10 — podsumowanie i test końcowy</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -251,8 +269,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title"><strong>Sections</strong></h2>
    
   <ul class="collapse">
-  <li><a href="#plan-bloku-90-minut" id="toc-plan-bloku-90-minut" class="nav-link active" data-scroll-target="#plan-bloku-90-minut">Plan bloku — 90 minut</a></li>
-  <li><a href="#zanim-zaczniesz" id="toc-zanim-zaczniesz" class="nav-link" data-scroll-target="#zanim-zaczniesz">Zanim zaczniesz</a></li>
+  <li><a href="#przygotowanie-bazy-na-tym-stanowisku" id="toc-przygotowanie-bazy-na-tym-stanowisku" class="nav-link active" data-scroll-target="#przygotowanie-bazy-na-tym-stanowisku">Przygotowanie bazy na tym stanowisku</a></li>
+  <li><a href="#plan-bloku-90-minut" id="toc-plan-bloku-90-minut" class="nav-link" data-scroll-target="#plan-bloku-90-minut">Plan bloku — 90 minut</a></li>
   <li><a href="#jak-wykonywać-zadania" id="toc-jak-wykonywać-zadania" class="nav-link" data-scroll-target="#jak-wykonywać-zadania">Jak wykonywać zadania</a></li>
   <li><a href="#zadania" id="toc-zadania" class="nav-link" data-scroll-target="#zadania">Zadania</a></li>
   <li><a href="#co-pokazać-prowadzącemu" id="toc-co-pokazać-prowadzącemu" class="nav-link" data-scroll-target="#co-pokazać-prowadzącemu">Co pokazać prowadzącemu</a></li>
@@ -283,6 +301,94 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
+<section id="przygotowanie-bazy-na-tym-stanowisku" class="level2">
+<h2 class="anchored" data-anchor-id="przygotowanie-bazy-na-tym-stanowisku">Przygotowanie bazy na tym stanowisku</h2>
+<p><strong>Nie zakładamy, że dane z poprzednich zajęć pozostały na komputerze.</strong> Całe przygotowanie możesz wykonać na podstawie tej instrukcji. Pracujemy na Windows z zainstalowanymi PostgreSQL i pgAdmin.</p>
+<section id="pliki-do-pobrania-przed-rozpoczęciem" class="level3">
+<h3 class="anchored" data-anchor-id="pliki-do-pobrania-przed-rozpoczęciem">Pliki do pobrania przed rozpoczęciem</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Plik</th>
+<th>Do czego służy</th>
+<th>Kiedy wykonać</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="assets/sql/rsod-lab234/00_setup.sql">00_setup.sql</a></td>
+<td>Tworzy schemat <code>shop_lab</code>, cztery tabele, klucze i komplet danych.</td>
+<td>Raz, w bazie bez schematu <code>shop_lab</code>.</td>
+</tr>
+<tr class="even">
+<td><a href="assets/sql/rsod-lab234/01_check.sql">01_check.sql</a></td>
+<td>Sprawdza liczby rekordów, sumę wartości pozycji i wyświetla zawartość tabel.</td>
+<td>Po przygotowaniu lub przed użyciem danych już istniejących.</td>
+</tr>
+</tbody>
+</table>
+<p>Pobierz <strong>oba pliki</strong> i zapisz je na komputerze. Nie trzeba szukać dodatkowych plików na stronach wcześniejszych laboratoriów.</p>
+</section>
+<section id="krok-1.-wybierz-własną-bazę" class="level3">
+<h3 class="anchored" data-anchor-id="krok-1.-wybierz-własną-bazę">Krok 1. Wybierz własną bazę</h3>
+<ol type="1">
+<li>Uruchom pgAdmin, połącz się z lokalnym serwerem i rozwiń <strong>Databases</strong>.</li>
+<li>Jeśli masz swoją bazę, możesz jej użyć. Jeśli nie, kliknij PPM na <strong>Databases → Create → Database…</strong> i utwórz <code>rsod_lab4_12345</code>, zastępując <code>12345</code> swoim numerem albumu. Pozostaw domyślnego właściciela zgodnego z kontem na stanowisku i kliknij <strong>Save</strong>.</li>
+<li>Kliknij PPM na <strong>swojej bazie → Query Tool</strong>. Sprawdź nazwę bazy w połączeniu otwartej karty. Nie pracuj w bazie innego studenta.</li>
+<li>Rozwiń <strong>Schemas</strong> w tej bazie i sprawdź, czy jest już <code>shop_lab</code>.</li>
+</ol>
+</section>
+<section id="krok-2.-utwórz-tabele-i-wczytaj-dane-albo-sprawdź-istniejący-zestaw" class="level3">
+<h3 class="anchored" data-anchor-id="krok-2.-utwórz-tabele-i-wczytaj-dane-albo-sprawdź-istniejący-zestaw">Krok 2. Utwórz tabele i wczytaj dane albo sprawdź istniejący zestaw</h3>
+<p><strong>Jeśli nie ma schematu <code>shop_lab</code>:</strong></p>
+<ol type="1">
+<li>W Query Tool wybierz <strong>Open File</strong> i otwórz pobrany <code>00_setup.sql</code>.</li>
+<li>Zaznacz <strong>całą zawartość</strong>, od <code>BEGIN;</code> do <code>COMMIT;</code>, i wykonaj.</li>
+<li>Sprawdź zakończenie w <strong>Messages</strong> i odśwież <strong>Schemas</strong> w drzewie.</li>
+<li>Odszukaj <code>shop_lab → Tables</code>: <code>customers</code>, <code>products</code>, <code>orders</code>, <code>order_items</code>.</li>
+</ol>
+<p><strong>Jeśli <code>shop_lab</code> już istnieje:</strong> nie wykonuj ponownie <code>00_setup.sql</code>. Najpierw przejdź do kontroli danych poniżej. Jeśli zestaw jest niepełny lub zmieniony i wyniki nie pasują, przygotuj <strong>nową własną bazę</strong> o innej nazwie, np. <code>rsod_lab4_12345_fresh</code>, i tam wykonaj <code>00_setup.sql</code>. Nie usuwaj istniejących tabel ani cudzych danych, aby zrobić miejsce na ćwiczenie.</p>
+<p>Jeżeli przez pomyłkę powtórzysz skrypt i otrzymasz błąd istniejącego schematu, wykonaj osobno <code>ROLLBACK;</code>. Następnie sprawdź istniejący zestaw lub przełącz się na nową bazę. Skrypt nie nadpisuje istniejącego schematu.</p>
+</section>
+<section id="krok-3.-sprawdź-gotowość-do-ćwiczeń" class="level3">
+<h3 class="anchored" data-anchor-id="krok-3.-sprawdź-gotowość-do-ćwiczeń">Krok 3. Sprawdź gotowość do ćwiczeń</h3>
+<ol type="1">
+<li><p>W tej samej bazie otwórz <code>01_check.sql</code>.</p></li>
+<li><p>Wykonaj pierwsze zapytanie, aż do średnika przed kolejnym SELECT.</p></li>
+<li><p>Porównaj liczby rekordów:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>table_name</th>
+<th style="text-align: right;">row_count</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>customers</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr class="even">
+<td>products</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="odd">
+<td>orders</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr class="even">
+<td>order_items</td>
+<td style="text-align: right;">12</td>
+</tr>
+</tbody>
+</table></li>
+<li><p>Wykonaj osobno zapytanie sumujące wartość pozycji. Oczekuj <strong>8160.00 PLN</strong>.</p></li>
+<li><p>Kolejne SELECT w pliku wykonuj osobno, aby obejrzeć zawartość każdej tabeli. Same zgodne liczby rekordów nie gwarantują, że wartości nie zostały zmienione.</p></li>
+<li><p>Sprawdź przypadki potrzebne w zadaniach: klienci 5 i 6 nie mają zamówień, zamówienia 105 i 108 mają <code>customer_id = NULL</code>, produkt 8 nie występuje w pozycjach, a zamówienie 108 nie ma pozycji.</p></li>
+</ol>
+<p><strong>Gotowość:</strong> cztery tabele istnieją, kontrola danych pasuje do zestawu, a Query Tool jest podłączony do właściwej bazy. Od tej chwili nie zmieniaj danych. Historyczne wartości pozycji obliczamy z <code>order_items.unit_price</code>, nie z bieżącej ceny <code>products.price</code>.</p>
+</section>
+</section>
 <section id="plan-bloku-90-minut" class="level2">
 <h2 class="anchored" data-anchor-id="plan-bloku-90-minut">Plan bloku — 90 minut</h2>
 <table class="caption-top table">
@@ -316,10 +422,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 <p>Zadania 19–20 są dodatkowe. Złączenie tworzy wiersze z dopasowanych par; nie jest po prostu „doklejeniem kolumn” bez wpływu na liczbę rekordów.</p>
-</section>
-<section id="zanim-zaczniesz" class="level2">
-<h2 class="anchored" data-anchor-id="zanim-zaczniesz">Zanim zaczniesz</h2>
-<p>Otwórz Query Tool w swojej bazie i korzystaj ze schematu <code>shop_lab</code> z poprzedniego bloku. Oczekiwany stan: <strong>6 klientów, 10 produktów, 8 zamówień, 12 pozycji</strong>. Nie uruchamiaj ponownie skryptu startowego i nie zmieniaj danych. Jeśli nie masz jeszcze zestawu, wykonaj <a href="./laboratorium2.html#wspólny-zestaw-danych-sklep">przygotowanie danych z laboratorium 2</a>. Pamiętaj o różnicy między ceną bieżącą <code>products.price</code> a historyczną <code>order_items.unit_price</code>.</p>
 </section>
 <section id="jak-wykonywać-zadania" class="level2">
 <h2 class="anchored" data-anchor-id="jak-wykonywać-zadania">Jak wykonywać zadania</h2>

@@ -247,3 +247,43 @@ filters, duplicate handling, authentication and the previous WDP flow.
 Student SQL setup is under `assets/sql/rsod-lab567/`. It creates an independent
 `proc_lab` schema. Instructor solutions and PostgreSQL verification remain local
 under `_scenariusze/lab567/` and must not be committed to a public repository.
+
+
+## Laboratories 8–10 and final code assessment
+
+For an existing installation, upload **only these six PHP files** from this
+folder to the existing `rsod-quiz/` hosting directory:
+
+- `db.php` (default final answer key, preserving local overrides)
+- `results.php` (teacher panel entry)
+- `exam-submit.php` (new atomic final snapshot endpoint)
+- `exam-panel.php` (new private code viewer)
+- `lab-progress.php` (whole-lab confirmations 8 and 9)
+- `lab-panel.php` (labels for confirmations 8 and 9)
+
+Keep the existing `config.local.php`, `config.php`, `data/`, `.htaccess`, and
+password file. No database migration or reset is required: final snapshots
+reuse `assignment_submissions`. Static GitHub Pages deployment does not upload
+PHP to the separate hosting account.
+
+Teacher view: `results.php?view=exam`, behind the existing Basic Auth rule.
+It filters by group (1–3) and Warsaw submission date. All revisions remain;
+the newest visible revision per email is marked. SQL, PL/pgSQL and test text
+are escaped, displayed as text, and never executed by the endpoint.
+
+The endpoint recomputes only the eight closed questions. The remaining 22
+points are manually assessed; there is no automatic final grade or lab 10
+confirmation. Manual grades are not stored by this viewer. The default key
+uses stable option IDs, independent of shuffled display order. Unlike the
+formative quiz engine, the final page carries no client-side answer key;
+the public source repository is not a secure question bank.
+
+The browser keeps a tab-scoped draft and offers a local text download. Each
+submission is a combined snapshot: email, group, eight answers and three code
+fields. Retrying an unchanged request is idempotent; changing its content with
+the same request ID returns 409. A revised submission gets a new request ID.
+Closing the browser tab can discard its draft; students should keep the download.
+
+Run `python3 _server/tests/test_final_exam.py` with PHP 8.3 and SQLite available,
+then the existing lab-progress and assignment regression tests. Tests use an
+isolated temporary SQLite database, never the hosting database.

@@ -35,6 +35,9 @@ website:
           - laboratorium5.qmd
           - laboratorium6.qmd
           - laboratorium7.qmd
+          - laboratorium8.qmd
+          - laboratorium9.qmd
+          - laboratorium10.qmd
       - section: "Wykłady"
         contents:
           - lectures/wyklad1.qmd

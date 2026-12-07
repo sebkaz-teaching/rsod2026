@@ -1,0 +1,218 @@
+---
+title: "Laboratorium 9 — projekt integrujący SQL i PL/pgSQL"
+lang: pl
+---
+
+Zbudujemy raport wypożyczalni i funkcję liczącą opłatę za opóźnienie.
+Przechodzimy od zapytań do obliczenia z walidacją i przypadkami testowymi.
+
+## Przygotowanie — samodzielny zestaw danych
+
+Pobierz [09_setup.sql](assets/sql/rsod-lab89/09_setup.sql) i
+[09_check.sql](assets/sql/rsod-lab89/09_check.sql). Pierwszy plik tworzy
+schemat **`rental_lab` ze wszystkimi tabelami i danymi**; wykonaj go raz.
+Drugi ma pokazać **4 osoby, 5 egzemplarzy i 5 wypożyczeń**.
+Nie potrzebujesz bazy z laboratorium 8. Możesz użyć tej samej własnej bazy,
+bo nowy schemat ma inną nazwę. Nie wykonuj `08_seed.sql` w tym bloku.
+
+Pracujemy na **Windowsie, w zainstalowanych PostgreSQL i pgAdmin**. Bez Dockera.
+W razie braku połączenia sprawdź w `services.msc`, czy usługa PostgreSQL ma stan
+„Uruchomiono”; następnie połącz się z serwerem w pgAdmin. Okno pgAdmin i usługa
+PostgreSQL to dwa różne elementy — samo otwarcie programu nie uruchamia bazy.
+
+Zapisuj własny kod w `labNN_numer_albumu.sql`, z komentarzami `-- Task 01` itd.
+Skrypty przygotowawcze otwieraj w **Query Tool → Open File**, wykonuj w całości.
+Sprawdź nazwę bazy na karcie połączenia. Jeśli schemat już istnieje, uruchom
+plik kontrolny i porównaj dane; przy różnicach utwórz nową, własną bazę przez
+**Databases → Create → Database** i wykonaj przygotowanie tam. Nie usuwaj
+schematów z poprzednich zajęć. Po przerwanym skrypcie z `BEGIN` wykonaj osobno
+`ROLLBACK;`, zanim zaczniesz ponownie. Własne funkcje wykonuj w całości,
+a ich wywołania przez `SELECT` osobno. Wyniki są w **Data Output**, komunikaty
+`RAISE NOTICE` w **Messages**.
+
+## Plan — 90 minut
+
+| Czas | Praca |
+|---|---|
+| 0–10 min | Powtórzenie — zadanie 1 |
+| 10–35 min | Raporty — zadania 2–6 |
+| 35–70 min | Funkcja i próby — zadania 7–11 |
+| 70–90 min | Użycie funkcji i omówienie — zadania 12–14 |
+
+Zadania 15–16 to rozszerzenia. Nie dokładamy nowej składni wymaganej na teście
+końcowym: ćwiczymy SELECT, JOIN, GROUP BY, warunki, INTO STRICT i RETURN.
+
+## Zasady danych i obliczeń
+
+`members` to osoby, `equipment` to pojedyncze egzemplarze, `loans` to historia.
+`returned_date IS NULL` oznacza aktywne wypożyczenie. Przy raportach używaj
+**stałej daty `DATE '2026-12-07'`**, żeby wynik nie zależał od dnia zajęć.
+Nie porównuj NULL przez `= NULL`.
+
+Opłata wynosi **liczba dni po terminie × dzienna stawka sprzętu**.
+Zwrot w terminie oznacza 0. Dla zwróconego sprzętu końcem naliczania jest
+faktyczna data zwrotu; dla niezwróconego — podany dzień rozliczenia.
+To jest wycena, bez zapisywania płatności i bez zmiany wypożyczeń.
+
+## Zadania
+
+### Zadanie 1. Sprawdź, co pamiętasz
+
+Odpowiedz ustnie: czym różni się WHERE od HAVING? Kiedy LEFT JOIN zachowa
+osobę bez wypożyczenia? Czym różnią się COUNT(*) i COUNT(loans.loan_id)?
+Co zrobi INTO STRICT, gdy nie istnieje wiersz? Gdzie w pgAdmin zobaczysz RETURN?
+
+### Zadanie 2. Bieżące wypożyczenia
+
+Połącz trzy tabele. Pokaż ID wypożyczenia, nazwę osoby i sprzętu oraz termin.
+Wybierz tylko niezwrócone egzemplarze, posortuj po terminie i ID.
+**Kontrola:** ID 103, 102, 105 w tej kolejności.
+
+### Zadanie 3. Opóźnione, ale nadal aktywne
+
+Zmodyfikuj poprzednie zapytanie: termin musi być wcześniejszy niż
+`DATE '2026-12-07'`. **Kontrola:** tylko wypożyczenie 103.
+Dlaczego wypożyczenie 104, zwrócone po terminie, nie należy do tego raportu?
+
+### Zadanie 4. Każda osoba, także bez historii
+
+Pokaż wszystkie osoby i liczbę ich wypożyczeń, uporządkowane po member_id.
+Użyj LEFT JOIN i policz identyfikator z tabeli wypożyczeń.
+**Kontrola:** Anna 2, Jan 2, Ola 1, Adam 0. Zmień na COUNT(*) i opisz błąd
+w wyniku Adama. Przywróć poprawny wariant.
+
+### Zadanie 5. Sprzęt nigdy niewypożyczony
+
+Użyj LEFT JOIN i testu NULL albo NOT EXISTS. Wynik ma zawierać egzemplarz
+**5 — Light**. Nie myl braku całej historii z brakiem aktywnego wypożyczenia.
+Następnie osobno znajdź sprzęt bez aktywnego wypożyczenia: oczekuj **3 i 5**.
+Jeśli używasz LEFT JOIN, warunek aktywności umieść w ON.
+
+### Zadanie 6. Od zapytań do liczby dni
+
+Uruchom przykład, odczytaj typ wyniku i zmień daty tak, aby uzyskać 0 i liczbę ujemną:
+
+```sql
+SELECT DATE '2026-12-07' - DATE '2026-12-06' AS days_late;
+```
+
+Odejmowanie dwóch wartości `date` daje liczbę całkowitą dni.
+W bloku DO zadeklaruj dwie daty i stawkę numeric. Oblicz opłatę 10.00 za
+jednodniowe opóźnienie; następnie dodaj IF, aby wynik nie był ujemny.
+
+### Zadanie 7. Przygotuj funkcję i kontrakt
+
+Utwórz własną funkcję o sygnaturze:
+
+```sql
+-- Implement the body using the requirements below.
+-- rental_lab.late_fee(p_loan_id integer, p_asof date) RETURNS numeric
+```
+
+Korzystaj ze schematu bloku z labu 7: DECLARE, BEGIN, END i LANGUAGE plpgsql.
+Zadeklaruj zmienne na początek, termin, datę zwrotu, stawkę, końcową datę
+i liczbę dni. Na początku zwróć testowo 0; sprawdź wywołanie przez SELECT.
+Potem rozbudowuj tę samą definicję w zadaniach 8–10.
+
+### Zadanie 8. Pobierz dokładnie jedno wypożyczenie
+
+SELECT łączący loans i equipment ma przypisać daty oraz stawkę do zmiennych
+przez **INTO STRICT**. W WHERE porównaj `l.loan_id` z `p_loan_id`.
+Używaj aliasów, aby nazwy parametrów nie myliły się z nazwami kolumn.
+Nie zastępuj nieznanego wypożyczenia opłatą 0.
+**Kontrola:** wywołanie z ID 999 ma zgłosić `NO_DATA_FOUND`, SQLSTATE `P0002`.
+
+### Zadanie 9. Walidacja argumentów
+
+Przed pobraniem danych odrzuć NULL w dowolnym argumencie. Po pobraniu odrzuć
+dzień rozliczenia wcześniejszy niż początek wypożyczenia.
+W obu sytuacjach użyj RAISE EXCEPTION z `ERRCODE = '22023'`.
+Zdecyduj, co ma mówić komunikat, aby użytkownik wiedział, co poprawić.
+
+### Zadanie 10. Oblicz i zwróć opłatę
+
+Jeśli returned_date nie jest NULL, użyj jej jako końca naliczania.
+W przeciwnym razie użyj p_asof. Nawet jeśli zwrot jest późniejszy niż p_asof,
+dla zwróconej pozycji rozliczamy jej rzeczywisty, zamknięty przebieg.
+Jeśli koniec jest nie późniejszy niż termin, zwróć numeric 0.
+W przeciwnym razie pomnóż różnicę dat przez stawkę. Wynik zwróć przez RETURN.
+Nie wykonuj UPDATE, INSERT ani DELETE.
+
+### Zadanie 11. Tabela własnych prób
+
+Przed wykonaniem zapisz oczekiwany wynik; potem dopisz rzeczywisty.
+Każdy błąd wywołuj osobno. Po błędzie wewnątrz ręcznego BEGIN wykonaj ROLLBACK.
+
+| ID | Dzień rozliczenia | Oczekiwany rezultat |
+|---|---|---|
+| 103 | 2026-12-07 | 10.00 |
+| 103 | 2026-12-06 | 0 |
+| 102 | 2026-12-07 | 0 |
+| 104 | 2026-12-10 | 60.00 — już zwrócony |
+| 104 | 2026-12-03 | 60.00 — ta sama zamknięta historia |
+| 999 | 2026-12-07 | P0002 |
+| 103 | 2026-12-01 | 22023 |
+| NULL | 2026-12-07 | 22023 |
+| 103 | NULL | 22023 |
+
+### Zadanie 12. Użyj funkcji w raporcie
+
+Pokaż ID, osobę i `rental_lab.late_fee(l.loan_id, DATE '2026-12-07')` dla każdego
+wypożyczenia. Posortuj po ID. **Kontrola opłat:** 0, 0, 10, 60, 0.
+Drugim zapytaniem policz sumę opłat: **70.00**. Nie zmieniaj danych źródłowych.
+
+### Zadanie 13. Grupowanie i próg
+
+Zgrupuj te opłaty po osobie. Pokaż tylko osoby, których suma jest większa od 0,
+i posortuj malejąco po sumie. **Kontrola:** Ola 60.00, Anna 10.00.
+Dodaj member_id do grupowania, żeby osoby o tej samej nazwie nie zlały się w jedną.
+
+### Zadanie 14. Samodzielna zmiana i omówienie
+
+Przyjmij dzień rozliczenia 2026-12-10. Najpierw ręcznie policz opłaty dla
+aktywnych wypożyczeń 102, 103, 105; potem sprawdź funkcją.
+**Kontrola:** 80.00, 40.00, 25.00. Wyjaśnij, dlaczego zamknięte 104 nadal kosztuje 60.00.
+Uruchom `09_check.sql`: nadal 4 / 5 / 5. Pokaż funkcję i co najmniej jeden błąd.
+
+### Zadanie 15. Rozszerzenie: geometria wraca jako funkcja
+
+Z obliczeń z labu 5 zbuduj `rental_lab.circle_area(p_radius numeric)` zwracającą
+numeric. Użyj stałej π = 3.14; odrzuć NULL i promień ujemny (`22023`), dopuść 0.
+Sprawdź promienie 3 i 5: 28.26 oraz 78.50. Napisz analogiczną funkcję obwodu.
+
+### Zadanie 16. Rozszerzenie: próba bez zostawiania zmian
+
+W `BEGIN` zmień stawkę sprzętu 2 z 10 na 12. Wywołaj late_fee dla 103
+z dniem 2026-12-07; potem ROLLBACK i powtórz wywołanie.
+Oczekujemy najpierw 12.00, potem 10.00. Wyjaśnij, skąd funkcja bierze stawkę.
+
+## Co oddać i co powtórzyć
+
+Zachowaj raporty, definicję funkcji, tabelę prób i wnioski w swoim pliku SQL.
+Przed następnym blokiem powtórz LEFT JOIN, COUNT, GROUP BY/HAVING, daty,
+INTO STRICT, IF, RETURN i RAISE EXCEPTION. Zadanie końcowe będzie miało
+**nowe dane i inną regułę obliczeniową** — samo przepisanie late_fee nie wystarczy.
+
+## Dokumentacja
+
+[PostgreSQL — SELECT INTO STRICT](https://www.postgresql.org/docs/16/plpgsql-statements.html)
+i [instrukcje sterujące](https://www.postgresql.org/docs/16/plpgsql-control-structures.html).
+
+## Potwierdzenie zaliczenia
+
+Pokaż prowadzącemu swój plik `.sql` i wyjaśnij wskazane wyniki. Dopiero po
+**ustnym zaliczeniu całego laboratorium 9** zapisz potwierdzenie. Nie zgłaszamy
+oddzielnych zadań do sprawdzenia. Wybierz swoją dotychczasową grupę; datę i czas
+zapisze serwer. Ponowna próba dla tego samego e-maila i laboratorium nie tworzy
+drugiego wpisu.
+
+```{=html}
+<div id="lab-confirmation" data-lab="lab09" data-endpoint="https://sebastianzajac.pl/rsod-quiz/lab-progress.php" style="padding:20px;border:1px solid #ccd8e4;border-radius:8px">
+<form>
+<p><label>E-mail WAT: <input name="email" type="email" autocomplete="email" maxlength="254" required></label></p>
+<p><label>Grupa: <select name="group" required><option value="">Wybierz grupę</option><option value="1">Grupa 1</option><option value="2">Grupa 2</option><option value="3">Grupa 3</option></select></label></p>
+<p><label><input type="checkbox" required> Prowadzący ustnie zaliczył mi całe laboratorium 9.</label></p>
+<button type="submit">Prowadzący zaliczył laboratorium 9 — zapisz potwierdzenie</button>
+</form><p role="status" aria-live="polite"></p></div>
+<script src="assets/js/lab-confirmation.js"></script>
+```

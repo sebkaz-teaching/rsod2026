@@ -3,6 +3,77 @@ title: "Laboratorium 4 — złączenia i iloczyn kartezjański"
 lang: pl
 ---
 
+## Przygotowanie bazy na tym stanowisku
+
+**Nie zakładamy, że dane z poprzednich zajęć pozostały na komputerze.**
+Całe przygotowanie możesz wykonać na podstawie tej instrukcji.
+Pracujemy na Windows z zainstalowanymi PostgreSQL i pgAdmin.
+
+### Pliki do pobrania przed rozpoczęciem
+
+| Plik | Do czego służy | Kiedy wykonać |
+|---|---|---|
+| [00_setup.sql](assets/sql/rsod-lab234/00_setup.sql) | Tworzy schemat `shop_lab`, cztery tabele, klucze i komplet danych. | Raz, w bazie bez schematu `shop_lab`. |
+| [01_check.sql](assets/sql/rsod-lab234/01_check.sql) | Sprawdza liczby rekordów, sumę wartości pozycji i wyświetla zawartość tabel. | Po przygotowaniu lub przed użyciem danych już istniejących. |
+
+Pobierz **oba pliki** i zapisz je na komputerze. Nie trzeba szukać dodatkowych
+plików na stronach wcześniejszych laboratoriów.
+
+### Krok 1. Wybierz własną bazę
+
+1. Uruchom pgAdmin, połącz się z lokalnym serwerem i rozwiń **Databases**.
+2. Jeśli masz swoją bazę, możesz jej użyć. Jeśli nie, kliknij PPM na
+   **Databases → Create → Database…** i utwórz `rsod_lab4_12345`,
+   zastępując `12345` swoim numerem albumu. Pozostaw domyślnego właściciela
+   zgodnego z kontem na stanowisku i kliknij **Save**.
+3. Kliknij PPM na **swojej bazie → Query Tool**. Sprawdź nazwę bazy w połączeniu
+   otwartej karty. Nie pracuj w bazie innego studenta.
+4. Rozwiń **Schemas** w tej bazie i sprawdź, czy jest już `shop_lab`.
+
+### Krok 2. Utwórz tabele i wczytaj dane albo sprawdź istniejący zestaw
+
+**Jeśli nie ma schematu `shop_lab`:**
+
+1. W Query Tool wybierz **Open File** i otwórz pobrany `00_setup.sql`.
+2. Zaznacz **całą zawartość**, od `BEGIN;` do `COMMIT;`, i wykonaj.
+3. Sprawdź zakończenie w **Messages** i odśwież **Schemas** w drzewie.
+4. Odszukaj `shop_lab → Tables`: `customers`, `products`, `orders`, `order_items`.
+
+**Jeśli `shop_lab` już istnieje:** nie wykonuj ponownie `00_setup.sql`.
+Najpierw przejdź do kontroli danych poniżej. Jeśli zestaw jest niepełny lub
+zmieniony i wyniki nie pasują, przygotuj **nową własną bazę** o innej nazwie,
+np. `rsod_lab4_12345_fresh`, i tam wykonaj `00_setup.sql`.
+Nie usuwaj istniejących tabel ani cudzych danych, aby zrobić miejsce na ćwiczenie.
+
+Jeżeli przez pomyłkę powtórzysz skrypt i otrzymasz błąd istniejącego schematu,
+wykonaj osobno `ROLLBACK;`. Następnie sprawdź istniejący zestaw lub przełącz się
+na nową bazę. Skrypt nie nadpisuje istniejącego schematu.
+
+### Krok 3. Sprawdź gotowość do ćwiczeń
+
+1. W tej samej bazie otwórz `01_check.sql`.
+2. Wykonaj pierwsze zapytanie, aż do średnika przed kolejnym SELECT.
+3. Porównaj liczby rekordów:
+
+   | table_name | row_count |
+   |---|---:|
+   | customers | 6 |
+   | products | 10 |
+   | orders | 8 |
+   | order_items | 12 |
+
+4. Wykonaj osobno zapytanie sumujące wartość pozycji. Oczekuj **8160.00 PLN**.
+5. Kolejne SELECT w pliku wykonuj osobno, aby obejrzeć zawartość każdej tabeli.
+   Same zgodne liczby rekordów nie gwarantują, że wartości nie zostały zmienione.
+6. Sprawdź przypadki potrzebne w zadaniach: klienci 5 i 6 nie mają zamówień,
+   zamówienia 105 i 108 mają `customer_id = NULL`, produkt 8 nie występuje
+   w pozycjach, a zamówienie 108 nie ma pozycji.
+
+**Gotowość:** cztery tabele istnieją, kontrola danych pasuje do zestawu, a Query
+Tool jest podłączony do właściwej bazy. Od tej chwili nie zmieniaj danych.
+Historyczne wartości pozycji obliczamy z `order_items.unit_price`, nie z bieżącej
+ceny `products.price`.
+
 ## Plan bloku — 90 minut
 
 | Czas | Praca |
@@ -15,14 +86,6 @@ lang: pl
 
 Zadania 19–20 są dodatkowe. Złączenie tworzy wiersze z dopasowanych par;
 nie jest po prostu „doklejeniem kolumn” bez wpływu na liczbę rekordów.
-
-## Zanim zaczniesz
-
-Otwórz Query Tool w swojej bazie i korzystaj ze schematu `shop_lab` z poprzedniego
-bloku. Oczekiwany stan: **6 klientów, 10 produktów, 8 zamówień, 12 pozycji**.
-Nie uruchamiaj ponownie skryptu startowego i nie zmieniaj danych. Jeśli nie masz
-jeszcze zestawu, wykonaj [przygotowanie danych z laboratorium 2](laboratorium2.qmd#wspólny-zestaw-danych-sklep).
-Pamiętaj o różnicy między ceną bieżącą `products.price` a historyczną `order_items.unit_price`.
 
 ## Jak wykonywać zadania
 

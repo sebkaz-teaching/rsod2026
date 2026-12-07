@@ -89,7 +89,7 @@ return false;
                 self.assertEqual(request(summary + '&date=2026-02-30', teacher=True)[0], 422)
                 self.assertEqual(request(summary, rsod, teacher=True)[0], 405)
                 # A student can confirm each lab once without affecting earlier labs.
-                for lab in ('lab02', 'lab03', 'lab04', 'lab05', 'lab06', 'lab07'):
+                for lab in ('lab02', 'lab03', 'lab04', 'lab05', 'lab06', 'lab07', 'lab08', 'lab09'):
                     self.assertEqual(request('lab-progress.php', {**rsod, 'lab': lab})[0], 200)
                     self.assertEqual(request('lab-progress.php', {**rsod, 'lab': lab})[0], 200)
                     code, filtered = request(summary + '&lab=' + lab, teacher=True)
@@ -97,12 +97,12 @@ return false;
                     self.assertIn('rsod@student.wat.edu.pl', filtered)
                     self.assertIn('1 potwierdzeń', filtered)
                 with sqlite3.connect(root / 'test.db') as db:
-                    self.assertEqual(db.execute('SELECT COUNT(*) FROM lab_confirmations').fetchone()[0], 7)
+                    self.assertEqual(db.execute('SELECT COUNT(*) FROM lab_confirmations').fetchone()[0], 9)
                     self.assertEqual(db.execute("SELECT * FROM lab_confirmations WHERE lab = 'lab01'").fetchone(), original)
                     self.assertEqual(db.execute('SELECT COUNT(*) FROM lab_tasks').fetchone()[0], 0)
-                for lab in ('lab00', 'lab08', '', ['lab02']):
+                for lab in ('lab00', 'lab10', '', ['lab02']):
                     self.assertEqual(request('lab-progress.php', {**rsod, 'lab': lab})[0], 422)
-                self.assertEqual(request(summary + '&lab=lab08', teacher=True)[0], 422)
+                self.assertEqual(request(summary + '&lab=lab10', teacher=True)[0], 422)
                 # Existing deployments with no RSOD keys receive the recap key.
                 answers = dict(zip((f'q{i}' for i in range(1, 9)), 'BCADBACD'))
                 quiz = {'course': 'rsod2026', 'lecture': 'lab02-start',

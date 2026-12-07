@@ -25,7 +25,7 @@ $body = json_decode($raw, true);
 if (!is_array($body)) { lab_error(400, 'invalid_json'); }
 // RSOD has one declaration per student/lab, without the WDP review queue.
 if (($body['course'] ?? '') === 'rsod2026') {
-    if (($body['action'] ?? '') !== 'confirm' || !in_array($body['lab'] ?? '', ['lab01', 'lab02', 'lab03', 'lab04', 'lab05', 'lab06', 'lab07'], true)) {
+    if (($body['action'] ?? '') !== 'confirm' || !in_array($body['lab'] ?? '', ['lab01', 'lab02', 'lab03', 'lab04', 'lab05', 'lab06', 'lab07', 'lab08', 'lab09'], true)) {
         lab_error(422, 'invalid_action');
     }
     $email = $body['email'] ?? null;
