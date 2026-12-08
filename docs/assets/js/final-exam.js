@@ -24,7 +24,8 @@
         return copy;
       };
       const container = form.querySelector('[data-questions]');
-      questions.forEach((question, index) => {
+      // Stable IDs preserve grading and drafts when question order changes.
+      shuffle(questions).forEach((question, index) => {
         const fieldset = document.createElement('fieldset');
         const legend = document.createElement('legend');
         legend.textContent = `${index + 1}. ${question.prompt}`;

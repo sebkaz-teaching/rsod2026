@@ -13,6 +13,10 @@ project:
     - "*.qmd"
     - "!docker/**"
     - "lectures/*.qmd"
+    # Keep these exclusions until the final teaching block is released.
+    - "!laboratorium8.qmd"
+    - "!laboratorium9.qmd"
+    - "!laboratorium10.qmd"
     # - "!lectures/wyklad2.qmd"
     # - "!lectures/wyklad3.qmd"
     # - "!lectures/wyklad4.qmd"
@@ -35,9 +39,9 @@ website:
           - laboratorium5.qmd
           - laboratorium6.qmd
           - laboratorium7.qmd
-          - laboratorium8.qmd
-          - laboratorium9.qmd
-          - laboratorium10.qmd
+          # - laboratorium8.qmd
+          # - laboratorium9.qmd
+          # - laboratorium10.qmd
       - section: "Wykłady"
         contents:
           - lectures/wyklad1.qmd
